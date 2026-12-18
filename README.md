@@ -1,0 +1,61 @@
+# Cep Ligi
+
+**Oyna / Play:** https://furkiozknn.github.io/cep-ligi/ · [itch.io](https://furkiozknn.itch.io/cep-ligi)
+
+Kafesli sahada 4'e 4 arcade futbol. Pas ver, ara pası at, aşırt, şutu basılı tutup güçlendir; top duvardan
+seker, oyun durmaz. Bilgisayara karşı, üç turluk Cep Kupası, iki kişilik modlar ve antrenman var. Godot 4.7 ile
+yapıldı; bütün görseller ve sesler kodla üretilir.
+
+A 4-a-side arcade football game in a walled cage pitch, made with Godot 4.7: pass, through-ball, lob and charge
+your shot; the ball bounces off the walls and play never stops. Versus AI, a three-round cup, two local
+two-player modes and practice.
+
+![Cep Ligi](yayin-gorsel/ekran-2.png)
+
+## Kontroller
+
+| Eylem | 1. oyuncu | 2. oyuncu | Oyun kolu |
+|---|---|---|---|
+| Hareket | W A S D | Ok tuşları | Sol çubuk |
+| Koş | Shift | Numpad 0 ya da / | RB / RT |
+| Pas | J | Numpad 1 ya da , | A |
+| Şut (basılı tut = güçlü) | K | Numpad 2 ya da . | B |
+| Ara pası | L | Numpad 3 ya da M | Y |
+| Aşırtma | I | Numpad 5 ya da ; | X |
+| Duraklat | Esc | Esc | Start |
+
+Top rakipteyken şut tuşu kayarak müdahale, pas tuşu oyuncu değiştirir. Havadaki topa şut vole ya da röveşata olur.
+
+## Özellikler
+
+- Elle yazılmış top fiziği: sürtünme, sekme, direk, duvar, ağ
+- Üç zorlukta yapay zekâ, dört takım, gece modu
+- Cep Kupası (kayıtlı), altın gol, gol sonrası ağır çekim tekrar, maç sonu istatistikleri
+- İki kişi karşı karşıya ya da aynı takımda (aynı klavye)
+
+## Çalıştırma
+
+Godot 4.7 ile projeyi aç ya da:
+
+```
+godot --path .
+```
+
+Testler:
+
+```
+godot --headless --path . --script res://tests/test_cekirdek.gd
+```
+
+## Bilinen eksikler
+
+Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. Ayrıntı: [DURUM.md](DURUM.md),
+[DEGERLENDIRME.md](DEGERLENDIRME.md).
+
+## Sürüm
+
+- `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
+
+## Lisans
+
+MIT. Bkz. [LICENSE](LICENSE).

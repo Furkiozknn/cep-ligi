@@ -1,0 +1,329 @@
+extends SceneTree
+## Pencere açmadan çekirdek denetimleri: top fiziği, gol, pas, şut, kaleci, yapay zekâ maçları.
+## godot --headless --path . --script res://tests/test_cekirdek.gd
+
+const Mac = preload("res://scripts/sim/mac.gd")
+const Yz = preload("res://scripts/sim/yz.gd")
+
+var gecen := 0
+var kalan := 0
+var _bitti := false
+
+func _process(_d: float) -> bool:
+	if _bitti:
+		return true
+	_bitti = true
+	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_maclar"]:
+		print("# ", f)
+		call(f)
+	print("SONUC: %d gecti, %d kaldi" % [gecen, kalan])
+	quit(0 if kalan == 0 else 1)
+	return true
+
+func bekle(kosul: bool, ad: String, ayrinti: String = "") -> void:
+	if kosul:
+		gecen += 1
+	else:
+		kalan += 1
+		print("  KALDI: ", ad, "  ", ayrinti)
+
+func _bos_mac() -> Mac:
+	var m := Mac.new(3)
+	m.durum = "oyun"
+	m.sure_sinir = 0.0
+	for o in m.oyuncular:
+		o.konum = Vector2(0, -11 + o.no * 0.9)   # kenarda, oyunu etkilemesin
+	return m
+
+func _kos(m: Mac, sn: float) -> void:
+	for i in int(sn / Mac.DT):
+		m.adim({})
+
+func test_top() -> void:
+	var m := _bos_mac()
+	for o in m.oyuncular:
+		o.konum = Vector2(-15, 11)
+	m.top.konum = Vector3(-10, Mac.TOP_R, 0)
+	m.top.hiz = Vector3(10, 0, 0)
+	_kos(m, 6.0)
+	var x := m.top.konum.x + 10.0
+	bekle(m.top.hiz.length() < 0.01, "yerdeki top durur", str(m.top.hiz))
+	bekle(x > 8.0 and x < 25.0, "10 m/s top makul mesafe gider", "%.1f m" % x)
+	# yerden sekme her seferinde azalır
+	m.top.konum = Vector3(0, 3.0, 0)
+	m.top.hiz = Vector3.ZERO
+	var tepe := []
+	var once_y := 3.0
+	var cikiyor := false
+	for i in 400:
+		m.adim({})
+		var y := m.top.konum.y
+		if cikiyor and y < once_y:
+			tepe.append(once_y)
+		cikiyor = y > once_y
+		once_y = y
+	bekle(tepe.size() >= 2 and tepe[1] < tepe[0] and tepe[0] < 3.0, "sekmeler azalır", str(tepe))
+	bekle(m.top.konum.y <= Mac.TOP_R + 0.001 and absf(m.top.hiz.y) < 0.01, "top yerde durulur")
+	# yan duvar sekmesi
+	m.top.konum = Vector3(0, Mac.TOP_R, 10)
+	m.top.hiz = Vector3(0, 0, 12)
+	_kos(m, 0.5)
+	bekle(m.top.hiz.z < 0.0 and absf(m.top.konum.z) <= Mac.SAHA_Z, "yan duvardan seker", str(m.top.konum))
+	# kale yanındaki arka duvar
+	m.top.konum = Vector3(17, Mac.TOP_R, 6)
+	m.top.hiz = Vector3(12, 0, 0)
+	_kos(m, 0.6)
+	bekle(m.top.hiz.x < 0.0 and m.skor == [0, 0], "kale dışındaki arka duvardan seker", str(m.top.konum))
+	# direk
+	m.top.konum = Vector3(15, 0.6, Mac.KALE_Z)
+	m.top.hiz = Vector3(15, 2.0, 0)
+	m.top.hiz.y = 0.0
+	m.top.konum.y = Mac.TOP_R
+	_kos(m, 0.5)
+	bekle(m.skor == [0, 0] and m.top.konum.x < Mac.SAHA_X, "direğe çarpan top içeri girmez ya da döner", str(m.top.konum))
+	# yer hızı hesabı
+	for d in [5.0, 12.0, 20.0]:
+		var v := Mac.yer_hizi_bul(d, 5.0)
+		m.top.konum = Vector3(-15, Mac.TOP_R, -5)
+		m.top.hiz = Vector3(v, 0, 0)
+		var hiz_varis := -1.0
+		for i in 600:
+			m.adim({})
+			if m.top.konum.x >= -15.0 + d and hiz_varis < 0.0:
+				hiz_varis = m.top.hiz.x
+		bekle(absf(hiz_varis - 5.0) < 0.6, "yer_hizi_bul %.0f m" % d, "varis hizi %.2f" % hiz_varis)
+
+func test_gol() -> void:
+	var m := _bos_mac()
+	m.top.konum = Vector3(14, Mac.TOP_R, 0)
+	m.top.hiz = Vector3(18, 0, 0.5)
+	var gol := false
+	for i in 120:
+		m.adim({})
+		for ol in m.olaylar:
+			if ol["tur"] == "gol":
+				gol = true
+	bekle(gol and m.skor == [1, 0], "+x kalesine giren top takım 0'a gol", str(m.skor))
+	bekle(m.top.konum.x <= Mac.SAHA_X + Mac.KALE_DERIN, "top ağda kalır", str(m.top.konum))
+	m = _bos_mac()
+	m.top.konum = Vector3(-14, Mac.TOP_R, 1)
+	m.top.hiz = Vector3(-20, 0, 0)
+	_kos(m, 1.0)
+	bekle(m.skor == [0, 1], "-x kalesine giren top takım 1'e gol", str(m.skor))
+	m = _bos_mac()
+	m.top.konum = Vector3(14, 3.5, 0)
+	m.top.hiz = Vector3(20, 0.5, 0)
+	_kos(m, 1.0)
+	bekle(m.skor == [0, 0], "üst direk üstünden geçen gol değil", str(m.top.konum))
+	m = _bos_mac()
+	m.top.konum = Vector3(14, Mac.TOP_R, 4.0)
+	m.top.hiz = Vector3(20, 0, 0)
+	_kos(m, 1.0)
+	bekle(m.skor == [0, 0], "kale yanından giden gol değil")
+
+func test_pas() -> void:
+	var m := _bos_mac()
+	var a: Mac.Oyuncu = m.oyuncular[1]
+	var b: Mac.Oyuncu = m.oyuncular[2]
+	a.konum = Vector2(-5, 0)
+	b.konum = Vector2(5, 3)
+	m.topu_ver(a)
+	var k := Mac.Komut.new()
+	k.pas = true
+	k.nisan = Vector2(1, 0.3)
+	m.adim({a.no: k})
+	var aldi := -1.0
+	for i in 240:
+		m.adim({})
+		if m.top.sahip == b.no:
+			aldi = i * Mac.DT
+			break
+	bekle(aldi > 0.0 and aldi < 2.0, "boş sahada pas arkadaşa ulaşır", "sure %.2f" % aldi)
+	bekle(m.istatistik["pas_ok"][0] == 1, "isabetli pas sayılır")
+	# ara pası koşu yoluna atılır
+	m = _bos_mac()
+	a = m.oyuncular[1]
+	b = m.oyuncular[3]
+	a.konum = Vector2(-5, 0)
+	b.konum = Vector2(2, -4)
+	m.topu_ver(a)
+	var h := m.pas_hedefi(a, Vector2(1, 0), true)
+	bekle(h["hedef"] != null and h["nokta"].x > b.konum.x + 2.0, "ara pası oyuncunun önüne", str(h["nokta"]))
+	# rakip araya girerse pas puanı düşer
+	var r: Mac.Oyuncu = m.oyuncular[5]
+	var once: float = m.pas_hedefi(a, Vector2(1, -0.5), false)["puan"]
+	r.konum = a.konum.lerp(b.konum, 0.5)
+	var sonra: float = 0.0
+	var h2 := m.pas_hedefi(a, Vector2(1, -0.5), false)
+	if h2["hedef"] == b:
+		sonra = h2["puan"]
+	bekle(h2["hedef"] != b or sonra < once - 0.3, "kapalı pas yolu cezalanır", "%.2f -> %.2f" % [once, sonra])
+
+func test_sut() -> void:
+	# boş kaleye 10 m'den 40 şut: çoğu girmeli; 16 m tam güç daha dağınık
+	var oran := []
+	for ayar in [[10.0, 0.6], [16.0, 1.0]]:
+		var gol := 0
+		for i in 40:
+			var m := Mac.new(100 + i)
+			m.durum = "oyun"
+			m.sure_sinir = 0.0
+			for o in m.oyuncular:
+				o.konum = Vector2(-18, -11 + o.no * 0.5)
+			var a: Mac.Oyuncu = m.oyuncular[3]
+			a.konum = Vector2(Mac.SAHA_X - ayar[0], [-3.0, 0.0, 3.0][i % 3])
+			a.yon = Vector2.RIGHT
+			m.topu_ver(a)
+			var k := Mac.Komut.new()
+			k.sut_guc = ayar[1]
+			m.adim({a.no: k})
+			_kos(m, 2.0)
+			if m.skor[0] == 1:
+				gol += 1
+		oran.append(gol / 40.0)
+	bekle(oran[0] > 0.7, "boş kaleye 10 m şutların çoğu gol", str(oran))
+	bekle(oran[1] < oran[0] + 0.01 and oran[1] > 0.3, "uzak tam güç şut daha az isabetli", str(oran))
+
+func test_kaleci() -> void:
+	# kalecinin üstüne gelen orta hızlı şutu tutar
+	var m := Mac.new(5)
+	m.durum = "oyun"
+	m.sure_sinir = 0.0
+	var k1: Mac.Oyuncu = m.kaleci_of(1)
+	for o in m.oyuncular:
+		if o != k1:
+			o.konum = Vector2(-18, -11 + o.no * 0.5)
+	k1.konum = Vector2(Mac.SAHA_X - 1.0, 0)
+	m.top.konum = Vector3(8, Mac.TOP_R, 0)
+	m.top.hiz = Vector3(16, 0, 0)
+	m.top.son_dokunan = 3
+	_kos(m, 1.5)
+	bekle(m.skor == [0, 0] and m.istatistik["kurtaris"][1] == 1, "kaleci düz şutu tutar", str(m.skor))
+	# yapay zekâ kalecisi köşeye giden şutların bir kısmını kurtarır
+	var kurtaris := 0
+	var kacan := 0
+	var n := 40
+	for i in n:
+		m = Mac.new(200 + i)
+		m.durum = "oyun"
+		m.sure_sinir = 0.0
+		var yz := Yz.new(m, 1, 2, 300 + i)
+		var kal: Mac.Oyuncu = m.kaleci_of(1)
+		for o in m.oyuncular:
+			if o != kal:
+				o.konum = Vector2(-18, -11 + o.no * 0.5)
+		kal.konum = Vector2(Mac.SAHA_X - 1.5, 0)
+		var a: Mac.Oyuncu = m.oyuncular[3]
+		a.konum = Vector2(Mac.SAHA_X - 11.0, [-4.0, 0.0, 4.0][i % 3])
+		m.topu_ver(a)
+		var komut := Mac.Komut.new()
+		komut.sut_guc = 0.75
+		komut.nisan = Vector2(0, 1 if i % 2 == 0 else -1)
+		m.adim({a.no: komut})
+		for j in 120:
+			m.adim(yz.komutlar(Mac.DT))
+		if m.skor[0] == 0:
+			kurtaris += 1
+		if m.istatistik["kurtaris"][1] == 0 and m.skor[0] == 0:
+			kacan += 1
+	print("  kaleci testi: %d/%d gol olmadi, %d tanesi kaleciye ugramadan disari" % [kurtaris, n, kacan])
+	kurtaris -= kacan
+	var o_ := float(kurtaris) / maxf(n - kacan, 1)
+	bekle(o_ > 0.2 and o_ < 0.85, "zor kaleci 11 m köşe şutlarının bir kısmını kurtarır (ne hepsi ne hiçbiri)", "%.2f" % o_)
+
+func test_santra() -> void:
+	var m := Mac.new(1)
+	m.santra_kur(1)
+	var cakisma := false
+	for a in m.oyuncular:
+		for b in m.oyuncular:
+			if a.no < b.no and a.konum.distance_to(b.konum) < Mac.OYUNCU_R * 2.0:
+				cakisma = true
+		if a.takim == 0 and a.konum.x > 0.01 or a.takim == 1 and a.konum.x < -0.6:
+			cakisma = true
+	bekle(not cakisma, "santrada herkes kendi yarısında, çakışma yok")
+	_kos(m, 2.0)
+	bekle(m.durum == "oyun" and m.sahip_takim() == 1, "santrayı yapan takım topla başlar")
+	# aynı tohum aynı maç
+	var s1 := _yz_mac(42, 1, 1, 60.0)
+	var s2 := _yz_mac(42, 1, 1, 60.0)
+	bekle(s1["iz"] == s2["iz"], "aynı tohum aynı sonuç (belirlenimci)")
+
+func _yz_mac(tohum: int, z0: int, z1: int, sn: float) -> Dictionary:
+	var m := Mac.new(tohum)
+	m.sure_sinir = sn
+	var y0 := Yz.new(m, 0, z0, tohum)
+	var y1 := Yz.new(m, 1, z1, tohum + 1)
+	var takili := 0.0
+	var en_takili := 0.0
+	var disari := 0
+	var nan := false
+	var iz := 0.0
+	var adim := 0
+	while m.durum != "bitti" and adim < int((sn + 120.0) / Mac.DT):
+		var k := y0.komutlar(Mac.DT)
+		k.merge(y1.komutlar(Mac.DT))
+		m.adim(k)
+		adim += 1
+		var p := m.top.konum
+		if is_nan(p.x) or is_nan(p.y) or is_nan(p.z):
+			nan = true
+			break
+		if absf(p.z) > Mac.SAHA_Z + 0.01 or absf(p.x) > Mac.SAHA_X + Mac.KALE_DERIN + 0.01 or p.y < 0.0:
+			disari += 1
+		if m.durum == "oyun" and m.top.sahip < 0 and m.top.hiz.length() < 0.3:
+			takili += Mac.DT
+			en_takili = maxf(en_takili, takili)
+		else:
+			takili = 0.0
+		iz += p.x * 0.001
+	return {"skor": m.skor, "ist": m.istatistik, "takili": en_takili, "disari": disari, "nan": nan, "iz": snappedf(iz, 0.0001), "sure": m.sure, "durum": m.durum}
+
+func test_maclar() -> void:
+	var t0 := Time.get_ticks_msec()
+	var toplam_gol := 0
+	var gol_say := []
+	var en_takili := 0.0
+	var disari := 0
+	var nan := false
+	var biten := 0
+	var sut := [0, 0]
+	var pas := [0, 0]
+	var pas_ok := [0, 0]
+	var n := 12
+	var gol_t := [0, 0]
+	var kurt := [0, 0]
+	for i in n:
+		var r := _yz_mac(1000 + i, 1, 1, 150.0)
+		toplam_gol += r["skor"][0] + r["skor"][1]
+		gol_say.append("%d-%d" % r["skor"])
+		en_takili = maxf(en_takili, r["takili"])
+		disari += r["disari"]
+		nan = nan or r["nan"]
+		if r["durum"] == "bitti":
+			biten += 1
+		for t in 2:
+			gol_t[t] += r["skor"][t]
+			kurt[t] += r["ist"]["kurtaris"][t]
+			sut[t] += r["ist"]["sut"][t]
+			pas[t] += r["ist"]["pas"][t]
+			pas_ok[t] += r["ist"]["pas_ok"][t]
+	var ms := Time.get_ticks_msec() - t0
+	print("  orta-orta %d mac: %s  gol/mac %.1f  sut %s pas %s isabetli %s  en uzun durgun top %.1f sn  (%d ms)  takim gol %s kurtaris %s" % [n, gol_say, float(toplam_gol) / n, sut, pas, pas_ok, en_takili, ms, gol_t, kurt])
+	bekle(not nan, "NaN yok")
+	bekle(disari == 0, "top sahadan çıkmaz", str(disari))
+	bekle(biten == n, "her maç biter (süre + altın gol)", "%d/%d" % [biten, n])
+	var ort := float(toplam_gol) / n
+	bekle(ort > 2.0 and ort < 12.0, "maç başına gol makul (2-12)", "%.1f" % ort)
+	bekle(en_takili < 4.0, "top 4 sn'den uzun sahipsiz durmaz", "%.1f" % en_takili)
+	bekle(pas[0] + pas[1] > n * 20, "takımlar pas yapıyor", str(pas))
+	bekle(float(pas_ok[0] + pas_ok[1]) / maxf(pas[0] + pas[1], 1) > 0.45, "pasların yarıya yakını isabetli", "%d/%d" % [pas_ok[0] + pas_ok[1], pas[0] + pas[1]])
+	# zorluk farkı: zor, kolayı yenmeli
+	var zor_gol := 0
+	var kolay_gol := 0
+	for i in 8:
+		var r := _yz_mac(2000 + i, 2, 0, 150.0)
+		zor_gol += r["skor"][0]
+		kolay_gol += r["skor"][1]
+	print("  zor-kolay 8 mac: zor %d gol, kolay %d gol" % [zor_gol, kolay_gol])
+	bekle(zor_gol > kolay_gol * 1.5, "zor yapay zekâ kolayı açık farkla yener", "%d-%d" % [zor_gol, kolay_gol])
