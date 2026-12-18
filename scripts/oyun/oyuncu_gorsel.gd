@@ -33,12 +33,12 @@ static func _kapsul(r: float, h: float) -> CapsuleMesh:
 
 ## renkler: {"forma", "sort", "corap", "deri", "sac"}
 func kur(renkler: Dictionary, golge_mesh: Mesh, golge_mat: Material) -> void:
-	forma_mat = Saha.toon(renkler["forma"])
-	var sort_mat := Saha.toon(renkler["sort"])
-	var corap_mat := Saha.toon(renkler["corap"])
-	var deri_mat := Saha.toon(renkler["deri"], 0.25)
-	var sac_mat := Saha.toon(renkler["sac"], 0.15)
-	var ayakkabi := Saha.toon(Color(0.12, 0.12, 0.14), 0.2)
+	forma_mat = Saha.toon(renkler["forma"], 0.35, true)
+	var sort_mat := Saha.toon(renkler["sort"], 0.35, true)
+	var corap_mat := Saha.toon(renkler["corap"], 0.35, true)
+	var deri_mat := Saha.toon(renkler["deri"], 0.25, true)
+	var sac_mat := Saha.toon(renkler["sac"], 0.15, true)
+	var ayakkabi := Saha.toon(Color(0.12, 0.12, 0.14), 0.2, true)
 	golge = _parca(golge_mesh, golge_mat, Vector3(0, 0.02, 0), self)
 	golge.scale = Vector3(1.2, 1, 1.2)
 	beden = Node3D.new()
@@ -95,7 +95,7 @@ func kur(renkler: Dictionary, golge_mesh: Mesh, golge_mat: Material) -> void:
 	tor.ring_segments = 4
 	var halka_mat := StandardMaterial3D.new()
 	halka_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	halka_mat.albedo_color = Color(1, 0.9, 0.2)
+	halka_mat.albedo_color = Saha.P.VURGU
 	halka = _parca(tor, halka_mat, Vector3(0, 0.04, 0), self)
 	halka.scale = Vector3(1, 0.15, 1)
 	halka.visible = false

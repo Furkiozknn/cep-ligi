@@ -52,7 +52,7 @@ void fragment() {
 	// kale çizgisinin arkası (ağ içi) koyu
 	float ag = step(yari.x, a.x);
 	c = mix(c, c * 0.7, ag);
-	c = mix(c, vec3(0.93), l * 0.9);
+	c = mix(c, vec3(0.96, 0.93, 0.85), l * 0.9);
 	ALBEDO = c;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;

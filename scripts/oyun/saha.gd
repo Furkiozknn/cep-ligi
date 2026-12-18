@@ -6,6 +6,9 @@ const TOON = preload("res://shaders/toon.gdshader")
 const SAHA = preload("res://shaders/saha.gdshader")
 const AG = preload("res://shaders/ag.gdshader")
 const SEYIRCI = preload("res://shaders/seyirci.gdshader")
+const KONTUR = preload("res://shaders/kontur.gdshader")
+const P = preload("res://scripts/oyun/palet.gd")
+static var _kontur_mat: ShaderMaterial
 
 var gunes: DirectionalLight3D
 var cevre: WorldEnvironment
@@ -17,12 +20,24 @@ var _zaman := 0.0
 var coskun := 0.0
 var gece := false
 
-static func toon(renk: Color, kenar: float = 0.35) -> ShaderMaterial:
+static func toon(renk: Color, kenar: float = 0.35, kontur: bool = false) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = TOON
 	m.set_shader_parameter("renk", renk)
 	m.set_shader_parameter("kenar", kenar)
+	m.set_shader_parameter("golge_renk", P.TOON_GOLGE)
+	if kontur:
+		m.next_pass = kontur_mat()
 	return m
+
+## Oyuncu ve topun ortak kontur geçişi (lacivert ters kabuk).
+static func kontur_mat() -> ShaderMaterial:
+	if _kontur_mat == null:
+		_kontur_mat = ShaderMaterial.new()
+		_kontur_mat.shader = KONTUR
+		_kontur_mat.set_shader_parameter("renk", P.LACIVERT)
+		_kontur_mat.set_shader_parameter("kalinlik", 0.022)
+	return _kontur_mat
 
 func _kutu(boy: Vector3, konum: Vector3, mat: Material, ebeveyn: Node3D = self) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -69,7 +84,7 @@ func kur() -> void:
 	zemin.material_override = saha_mat
 	add_child(zemin)
 	# reklam panoları (yazısız, renkli şeritler) — kafes duvarı
-	var pano_renk := [Color(0.95, 0.42, 0.18), Color(0.16, 0.5, 0.86), Color(0.98, 0.8, 0.2), Color(0.9, 0.25, 0.4), Color(0.2, 0.7, 0.55)]
+	var pano_renk := [P.DENIZ, P.LACIVERT_ACIK, P.DENIZ, P.MERCAN]
 	var h := 0.8
 	var parca := 8.0
 	var i := 0
@@ -95,7 +110,7 @@ func kur() -> void:
 			var uz := Z - Mac.KALE_Z
 			_kutu(Vector3(0.02, 2.2, uz), Vector3(sx * (X + 0.1), h + 1.1, sz * (Mac.KALE_Z + uz * 0.5)), cam)
 	# cam çerçeve dikmeleri
-	var dikme := toon(Color(0.82, 0.84, 0.88), 0.2)
+	var dikme := toon(P.KREM, 0.2)
 	var x2 := -X
 	while x2 <= X + 0.01:
 		_silindir(0.04, 3.0, Vector3(x2, 1.5, -(Z + 0.12)), dikme)
@@ -106,7 +121,10 @@ func kur() -> void:
 	# tribünler
 	seyirci_mat = ShaderMaterial.new()
 	seyirci_mat.shader = SEYIRCI
-	var beton := toon(Color(0.55, 0.57, 0.62), 0.1)
+	seyirci_mat.set_shader_parameter("taban", P.KUM_KOYU)
+	for si in 6:
+		seyirci_mat.set_shader_parameter("p%d" % si, P.SEYIRCI[si])
+	var beton := toon(P.KUM, 0.1)
 	for kat in 5:
 		var y := 0.6 + kat * 0.75
 		var geri := Z + 1.6 + kat * 1.2
@@ -115,12 +133,12 @@ func kur() -> void:
 			_kutu(Vector3(1.2, 0.75, Z * 2.0 + 4.0), Vector3(sx * (X + 3.4 + kat * 1.2), y, -0.5), seyirci_mat)
 	_kutu(Vector3(X * 2.0 + 14.0, 1.2, 1.0), Vector3(0, 4.6, -(Z + 7.8)), beton)
 	# çatı
-	_kutu(Vector3(X * 2.0 + 12.0, 0.25, 7.5), Vector3(0, 6.4, -(Z + 4.4)), toon(Color(0.86, 0.88, 0.92), 0.1))
+	_kutu(Vector3(X * 2.0 + 12.0, 0.25, 7.5), Vector3(0, 6.4, -(Z + 4.4)), toon(P.DENIZ, 0.1))
 	# projektör kuleleri
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
 			var p := Vector3(sx * (X + 6.0), 0, sz * (Z + 5.0))
-			_silindir(0.18, 11.0, p + Vector3(0, 5.5, 0), toon(Color(0.6, 0.62, 0.66), 0.1))
+			_silindir(0.18, 11.0, p + Vector3(0, 5.5, 0), toon(P.LACIVERT_ACIK, 0.1))
 			var lamba := StandardMaterial3D.new()
 			lamba.albedo_color = Color(0.9, 0.9, 0.85)
 			lamba.emission_enabled = true
@@ -150,7 +168,7 @@ func kur() -> void:
 
 func _kale(sx: float) -> void:
 	var X := Mac.SAHA_X
-	var beyaz := toon(Color(0.97, 0.97, 0.97), 0.5)
+	var beyaz := toon(P.KREM.lightened(0.3), 0.5, true)
 	var r := Mac.DIREK_R
 	for sz in [-1.0, 1.0]:
 		_silindir(r, Mac.KALE_Y, Vector3(sx * X, Mac.KALE_Y * 0.5, sz * Mac.KALE_Z), beyaz)
@@ -189,8 +207,8 @@ func gece_ayarla(acik: bool) -> void:
 	var env := cevre.environment
 	var gm: ProceduralSkyMaterial = env.sky.sky_material
 	if acik:
-		gm.sky_top_color = Color(0.03, 0.05, 0.12)
-		gm.sky_horizon_color = Color(0.12, 0.14, 0.24)
+		gm.sky_top_color = P.GECE_GOK_UST
+		gm.sky_horizon_color = P.GECE_GOK_UFUK
 		gm.ground_horizon_color = Color(0.1, 0.1, 0.14)
 		gm.ground_bottom_color = Color(0.02, 0.02, 0.04)
 		gm.sun_angle_max = 0.0
@@ -201,23 +219,23 @@ func gece_ayarla(acik: bool) -> void:
 		gunes.rotation_degrees = Vector3(-70, -10, 0)
 		for l in lambalar:
 			l.emission_energy_multiplier = 3.0
-		saha_mat.set_shader_parameter("cim1", Color(0.2, 0.5, 0.22))
-		saha_mat.set_shader_parameter("cim2", Color(0.26, 0.58, 0.27))
+		saha_mat.set_shader_parameter("cim1", P.GECE_CIM1)
+		saha_mat.set_shader_parameter("cim2", P.GECE_CIM2)
 	else:
-		gm.sky_top_color = Color(0.32, 0.55, 0.9)
-		gm.sky_horizon_color = Color(0.72, 0.82, 0.95)
-		gm.ground_horizon_color = Color(0.6, 0.65, 0.7)
-		gm.ground_bottom_color = Color(0.25, 0.27, 0.3)
+		gm.sky_top_color = P.GOK_UST
+		gm.sky_horizon_color = P.GOK_UFUK
+		gm.ground_horizon_color = P.GOK_UFUK.darkened(0.2)
+		gm.ground_bottom_color = P.KUM_KOYU.darkened(0.4)
 		gm.sun_angle_max = 30.0
-		env.ambient_light_color = Color(0.62, 0.68, 0.8)
-		env.ambient_light_energy = 0.75
-		gunes.light_color = Color(1.0, 0.97, 0.9)
-		gunes.light_energy = 1.15
+		env.ambient_light_color = P.ORTAM
+		env.ambient_light_energy = 0.7
+		gunes.light_color = P.GUNES
+		gunes.light_energy = 1.2
 		gunes.rotation_degrees = Vector3(-52, -28, 0)
 		for l in lambalar:
 			l.emission_energy_multiplier = 0.0
-		saha_mat.set_shader_parameter("cim1", Color(0.24, 0.55, 0.22))
-		saha_mat.set_shader_parameter("cim2", Color(0.30, 0.63, 0.26))
+		saha_mat.set_shader_parameter("cim1", P.CIM1)
+		saha_mat.set_shader_parameter("cim2", P.CIM2)
 
 func ag_salla(kale: int, guc: float) -> void:
 	var mat: ShaderMaterial = aglar[kale]

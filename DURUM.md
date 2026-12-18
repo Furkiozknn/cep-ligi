@@ -4,8 +4,17 @@ Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve s
 
 - **Tamamlanma (tahmin):** %85. 1–5. aşamalar yazıldı ve çalıştırıldı; oyun kolu denenmedi.
 - **Değerlendirme:** 18.12.2026, `DEGERLENDIRME.md` (genel 6,2/10).
-- **Son yedek:** `_yedek\mini-futbol_20261218-130638_2b-sonrasi.zip`
+- **Son yedek:** `_yedek\mini-futbol_20261218-235921_gorsel-yenileme.zip`
 - **Yayın görselleri:** `yayin-gorsel\` (7 dosya; kapak/ikon/afiş `araclar\yayin_uret.tscn` ile üretilir).
+
+## Görsel yenileme (18.12.2026)
+
+- Yön: "öğleden sonra mahalle stadı" — krem-kum beton, koyu adaçayı çim, lacivert kontur, tek vurgu limon sarısı (#ffd23f). Palet `scripts/oyun/palet.gd`, ayrıntı `REKABET.md`.
+- Kontur: `shaders/kontur.gdshader` (toon malzemesinin ikinci geçişi).
+- Kontrol satırı büyüdü, koyu zemin aldı.
+- Ölçüm: 60 FPS, GPU 6,7 ms, 48–53 MB, 270 çizim. Testler 34/34. Kapak/ikon/afiş ve ekran-1..4 yenilendi.
+- Sürüm önerisi: **0.2.0** (README'ye "görsel yenileme: yeni palet, konturlu oyuncular, okunur kontrol satırı" notu; README ana oturumda).
+- Denenmeyen: web dışa aktarımında kontur geçişi (yerelde çalışıyor), oyun kolu, kulakla ses.
 
 ## Çalıştırma
 

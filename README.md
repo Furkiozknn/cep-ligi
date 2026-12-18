@@ -55,6 +55,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 ## Sürüm
 
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
+- `v0.2.0`: görsel yenileme. Yeni renk paleti (tek dosyada), konturlu oyuncular, top ve direkler, sadeleşen tribün, koyu zeminli okunur kontrol satırı.
 
 ## Lisans
 

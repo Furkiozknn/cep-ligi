@@ -3,6 +3,7 @@ extends Node
 ## godot --path . res://araclar/yayin_uret.tscn
 
 const Mac = preload("res://scripts/sim/mac.gd")
+const P = preload("res://scripts/oyun/palet.gd")
 
 var ana
 var katman: CanvasLayer
@@ -29,7 +30,7 @@ func _yazi(metin: String, boyut: int, renk: Color, konum: Vector2, gen: float, k
 	e.add_theme_font_size_override("font_size", boyut)
 	e.add_theme_color_override("font_color", renk)
 	e.add_theme_constant_override("outline_size", kenar)
-	e.add_theme_color_override("font_outline_color", Color(0.06, 0.08, 0.16))
+	e.add_theme_color_override("font_outline_color", P.LACIVERT.darkened(0.3))
 	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	e.position = konum
 	e.size = Vector2(gen, boyut * 1.3)
@@ -97,17 +98,17 @@ func _calis() -> void:
 	kam.position = Vector3(6.5, 3.6, 6.0)
 	kam.look_at(Vector3(17.0, 0.6, 0.6))
 	# pencere 630 genişlikte; tuval 1280 genişliğe ölçeklenir (x0.49), yazılar buna göre büyük
-	_yazi("CEP LİGİ", 200, Color(1, 0.84, 0.25), Vector2(0, 10), 1280, 44)
-	_yazi("kafesli sahada 4'e 4 futbol", 60, Color.WHITE, Vector2(0, 262), 1280, 18)
+	_yazi("CEP LİGİ", 200, P.VURGU, Vector2(0, 10), 1280, 44)
+	_yazi("kafesli sahada 4'e 4 futbol", 60, P.KREM, Vector2(0, 262), 1280, 18)
 	await _cek("kapak", Vector2i(630, 500))
 	_temizle()
 	# afiş 1280x640
 	kam.fov = 40.0
 	kam.position = Vector3(5.0, 3.0, 8.5)
 	kam.look_at(Vector3(15.5, 1.2, -1.5))
-	_yazi("CEP LİGİ", 120, Color(1, 0.84, 0.25), Vector2(40, 60), 620, 26)
-	_yazi("Pas, ara pası, aşırtma, röveşata.", 34, Color.WHITE, Vector2(40, 220), 620, 10)
-	_yazi("Bilgisayara karşı ya da iki kişi aynı klavyede.", 28, Color(0.9, 0.95, 1.0), Vector2(40, 272), 620, 9)
+	_yazi("CEP LİGİ", 120, P.VURGU, Vector2(40, 60), 620, 26)
+	_yazi("Pas, ara pası, aşırtma, röveşata.", 34, P.KREM, Vector2(40, 220), 620, 10)
+	_yazi("Bilgisayara karşı ya da iki kişi aynı klavyede.", 28, P.SOLUK, Vector2(40, 272), 620, 9)
 	await _cek("afis", Vector2i(1280, 640))
 	_temizle()
 	# ikon 512x512: kale ağzına uçan top yakın plan

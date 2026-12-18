@@ -4,6 +4,7 @@ extends CanvasLayer
 signal secim(ad: String)
 
 const Girdi = preload("res://scripts/oyun/girdi.gd")
+const P = preload("res://scripts/oyun/palet.gd")
 
 var yazi_tipi: SystemFont
 var kok: Control
@@ -78,7 +79,7 @@ func _ready() -> void:
 		arka.bg_color = Color(0, 0, 0, 0.45)
 		arka.set_corner_radius_all(7)
 		var dolu := StyleBoxFlat.new()
-		dolu.bg_color = Color(1.0, 0.8, 0.2)
+		dolu.bg_color = P.VURGU
 		dolu.set_corner_radius_all(7)
 		pb.add_theme_stylebox_override("background", arka)
 		pb.add_theme_stylebox_override("fill", dolu)
@@ -94,12 +95,16 @@ func _ready() -> void:
 	tekrar_isaret.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	tekrar_isaret.visible = false
 	kok.add_child(tekrar_isaret)
-	ipucu = _etiket("", 17, Color(1, 1, 1, 0.9))
+	ipucu = _etiket("", 19, P.KREM)
 	ipucu.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	ipucu.position = Vector2(-560, -34)
-	ipucu.size = Vector2(1120, 26)
-	ipucu.add_theme_constant_override("outline_size", 5)
-	ipucu.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	ipucu.position = Vector2(-610, -40)
+	ipucu.size = Vector2(1220, 32)
+	ipucu.add_theme_constant_override("outline_size", 6)
+	ipucu.add_theme_color_override("font_outline_color", P.LACIVERT.darkened(0.4))
+	var ipucu_arka := StyleBoxFlat.new()
+	ipucu_arka.bg_color = Color(P.LACIVERT, 0.6)
+	ipucu_arka.set_corner_radius_all(8)
+	ipucu.add_theme_stylebox_override("normal", ipucu_arka)
 	kok.add_child(ipucu)
 	antrenman_yazi = _etiket("", 22, Color.WHITE)
 	antrenman_yazi.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -123,7 +128,7 @@ func _etiket(metin: String, boyut: int, renk: Color) -> Label:
 func _skor_kur() -> void:
 	skor_kutu = PanelContainer.new()
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.06, 0.08, 0.14, 0.82)
+	st.bg_color = Color(P.PANEL, 0.85)
 	st.set_corner_radius_all(14)
 	st.content_margin_left = 18
 	st.content_margin_right = 18
@@ -152,7 +157,7 @@ func _skor_kur() -> void:
 	skor_yazi = _etiket("", 28, Color.WHITE)
 	h.add_child(skor_yazi)
 	h.add_child(_cipler[1])
-	sure_yazi = _etiket("", 18, Color(1, 0.86, 0.4))
+	sure_yazi = _etiket("", 18, P.VURGU)
 	v.add_child(sure_yazi)
 
 func skor_guncelle(skor: Array, sure: float, sinir: float, altin: bool, mod: String) -> void:
@@ -186,7 +191,7 @@ func guc_goster(i: int, deger: float) -> void:
 	g[0].visible = deger >= 0.0
 	if deger >= 0.0:
 		g[1].value = deger
-		g[2].bg_color = Color(1.0, 0.8, 0.2).lerp(Color(1.0, 0.25, 0.15), deger)
+		g[2].bg_color = P.VURGU.lerp(P.MERCAN, deger)
 
 func oyun_hud(gorunur: bool) -> void:
 	skor_kutu.visible = gorunur
@@ -203,7 +208,7 @@ func _menu_kur() -> void:
 	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	kok.add_child(menu)
 	var perde := ColorRect.new()
-	perde.color = Color(0.02, 0.04, 0.1, 0.55)
+	perde.color = Color(P.LACIVERT.darkened(0.5), 0.5)
 	perde.set_anchors_preset(Control.PRESET_FULL_RECT)
 	menu.add_child(perde)
 	var orta := CenterContainer.new()
@@ -211,9 +216,9 @@ func _menu_kur() -> void:
 	menu.add_child(orta)
 	var panel := PanelContainer.new()
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.07, 0.1, 0.18, 0.92)
+	st.bg_color = P.PANEL
 	st.set_corner_radius_all(18)
-	st.border_color = Color(1, 0.8, 0.25, 0.8)
+	st.border_color = Color(P.VURGU, 0.85)
 	st.set_border_width_all(2)
 	st.content_margin_left = 36
 	st.content_margin_right = 36
@@ -224,11 +229,11 @@ func _menu_kur() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	panel.add_child(v)
-	_menu_baslik = _etiket("CEP LİGİ", 54, Color(1, 0.82, 0.28))
+	_menu_baslik = _etiket("CEP LİGİ", 54, P.VURGU)
 	_menu_baslik.add_theme_constant_override("outline_size", 10)
-	_menu_baslik.add_theme_color_override("font_outline_color", Color(0.5, 0.12, 0.08))
+	_menu_baslik.add_theme_color_override("font_outline_color", P.LACIVERT.darkened(0.3))
 	v.add_child(_menu_baslik)
-	_menu_alt = _etiket("kafesli sahada 4'e 4", 18, Color(0.85, 0.9, 1.0))
+	_menu_alt = _etiket("kafesli sahada 4'e 4", 18, P.SOLUK)
 	_menu_alt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_menu_alt.custom_minimum_size = Vector2(440, 0)
 	v.add_child(_menu_alt)
@@ -246,12 +251,12 @@ func _dugme(metin: String, ad: String) -> Button:
 		var s := StyleBoxFlat.new()
 		s.set_corner_radius_all(10)
 		match durum:
-			"normal": s.bg_color = Color(0.16, 0.22, 0.36)
-			"hover": s.bg_color = Color(0.24, 0.32, 0.5)
-			"pressed": s.bg_color = Color(0.9, 0.62, 0.15)
+			"normal": s.bg_color = P.DUGME
+			"hover": s.bg_color = P.DUGME_UZERI
+			"pressed": s.bg_color = P.VURGU.darkened(0.15)
 			"focus":
 				s.bg_color = Color(0, 0, 0, 0)
-				s.border_color = Color(1, 0.82, 0.28)
+				s.border_color = P.VURGU
 				s.set_border_width_all(3)
 				s.draw_center = false
 		b.add_theme_stylebox_override(durum, s)
@@ -268,7 +273,7 @@ func menu_goster(baslik: String, alt: String, secenekler: Array) -> void:
 	var ilk: Button = null
 	for s in secenekler:
 		if s[1] == "":
-			var e := _etiket(s[0], 17, Color(0.85, 0.9, 1.0))
+			var e := _etiket(s[0], 17, P.SOLUK)
 			e.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			e.custom_minimum_size = Vector2(440, 0)

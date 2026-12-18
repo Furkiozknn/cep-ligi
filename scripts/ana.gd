@@ -15,8 +15,8 @@ var kayit_yolu := "user://kayit.json"
 const TEKRAR_KARE := 150          # golden önceki 2.5 sn
 const INSAN_RENK := [Color(1.0, 0.86, 0.2), Color(0.3, 0.95, 1.0)]
 const TAKIMLAR := [
-	{"ad": "NARLAR", "forma": Color(0.85, 0.16, 0.16), "sort": Color(0.96, 0.96, 0.96), "corap": Color(0.85, 0.16, 0.16), "kaleci": Color(0.98, 0.78, 0.12)},
-	{"ad": "MARTILAR", "forma": Color(0.18, 0.42, 0.9), "sort": Color(0.1, 0.16, 0.36), "corap": Color(0.96, 0.96, 0.96), "kaleci": Color(0.25, 0.8, 0.35)},
+	{"ad": "NARLAR", "forma": Color("#d0413a"), "sort": Color(0.96, 0.96, 0.96), "corap": Color("#d0413a"), "kaleci": Color(0.98, 0.78, 0.12)},
+	{"ad": "MARTILAR", "forma": Color("#2f6cc0"), "sort": Color("#1f2b47"), "corap": Color(0.96, 0.96, 0.96), "kaleci": Color(0.25, 0.8, 0.35)},
 	{"ad": "ÇINARLAR", "forma": Color(0.16, 0.62, 0.34), "sort": Color(0.95, 0.95, 0.92), "corap": Color(0.16, 0.62, 0.34), "kaleci": Color(0.95, 0.45, 0.1)},
 	{"ad": "KUZGUNLAR", "forma": Color(0.14, 0.14, 0.17), "sort": Color(0.14, 0.14, 0.17), "corap": Color(0.98, 0.82, 0.15), "kaleci": Color(0.6, 0.3, 0.85)},
 ]
@@ -138,6 +138,7 @@ func _top_kur() -> void:
 	top_mesh.mesh = sm
 	var tm := ShaderMaterial.new()
 	tm.shader = TOP_SHADER
+	tm.next_pass = Saha.kontur_mat()
 	top_mesh.material_override = tm
 	top_dugum.add_child(top_mesh)
 	top_golge = MeshInstance3D.new()

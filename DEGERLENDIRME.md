@@ -11,7 +11,7 @@ Sensible Soccer, Nintendo World Cup, Super Arcade Football, Rematch.
 | Ölçüt | Durum |
 |---|---|
 | Mekanik | Denk: pas, ara pası, aşırtma, şarjlı şut, vole/röveşata, kayarak müdahale, oyuncu değiştirme |
-| Grafik | Denk (toon 3B; retro rakiplerden ileride, Rematch'ten geride) |
+| Grafik | Denk (toon 3B + kontur, tek palet; retro rakiplerden ileride, Rematch'ten geride) |
 | Arayüz | Denk |
 | İlerleme | Geride (yalnız 3 turluk kupa, rakiplerde lig/kariyer var) |
 | Zorluk | Denk: 3 seviye; zor, kolayı 8 maçta 32-0 yendi; bot insan son ölçümde zorda 7 maçın 2'sini kazandı |
@@ -78,3 +78,11 @@ Gerçek insanın gerçek parayla davranışı test edilemedi.
 ## Yapılamayan testler
 
 Gerçek insan eğlencesi ve zorluk algısı, oyun kolu, ses (kulakla), gerçek para (oyunda yok), rakip oyunları oynamak.
+
+## Görsel yenileme (18.12.2026, gece)
+
+- Rakip ve yorum incelemesi: `REKABET.md`. Threads referansı açılamadı.
+- Tek palet (`scripts/oyun/palet.gd`), lacivert kontur geçişi (oyuncu, top, direk), sıcak güneş + soğuk toon gölge, sınırlı seyirci paleti, gökkuşağı panolar kaldırıldı.
+- Alt kontrol satırı 17→19 punto, koyu zeminli (önce soluk ve küçüktü).
+- Çizgi/çim kontrastı 2,8–3,6 → 3,5–4,2. FPS 60 kaldı (GPU 8,3 → 6,7 ms, çizim 163 → 270).
+- Oynanış dosyalarına dokunulmadı; testler 34/34.
