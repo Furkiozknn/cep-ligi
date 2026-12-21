@@ -1,6 +1,6 @@
 extends RefCounted
 ## Cep Ligi renkleri tek yerde (görsel yön: "öğleden sonra mahalle stadı" — sıcak krem-kum beton, adaçayı çim,
-## soğuk lavanta gölgeli toon, lacivert kontur, tek vurgu limon sarısı). Kodlar REKABET.md'de.
+## soğuk lavanta gölgeli toon, lacivert kontur, tek vurgu limon sarısı).
 
 const KREM := Color("#f4ecd8")        # çizgiler, ana yazı
 const KUM := Color("#d9c7a3")         # stadyum betonu

@@ -49,8 +49,7 @@ godot --headless --path . --script res://tests/test_cekirdek.gd
 
 ## Bilinen eksikler
 
-Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. Ayrıntı: [DURUM.md](DURUM.md),
-[DEGERLENDIRME.md](DEGERLENDIRME.md).
+Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. Ayrıntı: [DURUM.md](DURUM.md).
 
 ## Sürüm
 
