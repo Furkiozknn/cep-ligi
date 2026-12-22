@@ -5,6 +5,7 @@ uniform vec2 yari = vec2(20.0, 12.0);
 uniform float kale_z = 2.6;
 uniform vec3 cim1 : source_color = vec3(0.24, 0.55, 0.22);
 uniform vec3 cim2 : source_color = vec3(0.30, 0.63, 0.26);
+uniform vec3 cizgi_renk : source_color = vec3(0.98, 0.965, 0.93);
 uniform float gece = 0.0;
 varying vec3 dunya;
 
@@ -52,7 +53,7 @@ void fragment() {
 	// kale çizgisinin arkası (ağ içi) koyu
 	float ag = step(yari.x, a.x);
 	c = mix(c, c * 0.7, ag);
-	c = mix(c, vec3(0.96, 0.93, 0.85), l * 0.9);
+	c = mix(c, cizgi_renk, l * 0.9);
 	ALBEDO = c;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;

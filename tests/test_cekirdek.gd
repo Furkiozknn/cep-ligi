@@ -14,7 +14,7 @@ func _process(_d: float) -> bool:
 		return true
 	_bitti = true
 	var secili := OS.get_cmdline_user_args()
-	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_zincir", "test_maclar", "test_zor_kolay"]:
+	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_zincir", "test_stadyumlar", "test_maclar", "test_zor_kolay"]:
 		if not secili.is_empty() and not f in secili:
 			continue
 		print("# ", f)
@@ -321,8 +321,9 @@ func test_zincir() -> void:
 				ne = ol["tur"]
 	bekle(ne == "celme", "kaleci kor şutu tutamaz, çeler", ne)
 
-func _yz_mac(tohum: int, z0: int, z1: int, sn: float) -> Dictionary:
+func _yz_mac(tohum: int, z0: int, z1: int, sn: float, stad: int = 0) -> Dictionary:
 	var m := Mac.new(tohum)
+	m.zemin = Mac.ZEMINLER[stad]
 	m.sure_sinir = sn
 	var y0 := Yz.new(m, 0, z0, tohum)
 	var y1 := Yz.new(m, 1, z1, tohum + 1)
@@ -350,6 +351,22 @@ func _yz_mac(tohum: int, z0: int, z1: int, sn: float) -> Dictionary:
 			takili = 0.0
 		iz += p.x * 0.001
 	return {"altin": m.altin_gol, "skor": m.skor, "ist": m.istatistik, "takili": en_takili, "disari": disari, "nan": nan, "iz": snappedf(iz, 0.0001), "sure": m.sure, "durum": m.durum}
+
+## Her stadyum zemininde maç akar: gol olur, top takılmaz, dışarı kaçmaz.
+func test_stadyumlar() -> void:
+	for s in Mac.ZEMINLER.size():
+		var gol := 0
+		var takili := 0.0
+		var disari := 0
+		var sut := 0
+		for i in 8:
+			var r := _yz_mac(500 + i, 1, 1, 150.0, s)
+			gol += r["skor"][0] + r["skor"][1]
+			sut += r["ist"]["sut"][0] + r["ist"]["sut"][1]
+			takili = maxf(takili, r["takili"])
+			disari += r["disari"]
+		print("  stadyum %d: %.1f gol/mac, %.1f sut/mac, en uzun takilma %.1f sn" % [s, gol / 8.0, sut / 8.0, takili])
+		bekle(gol >= 8 and gol <= 64 and takili < 6.0 and disari == 0, "stadyum %d" % s, "gol %d takili %.1f disari %d" % [gol, takili, disari])
 
 func test_maclar() -> void:
 	var t0 := Time.get_ticks_msec()

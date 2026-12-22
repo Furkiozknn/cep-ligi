@@ -142,6 +142,19 @@ func _calis() -> void:
 			await _bekle(0.5)
 			await _goruntu("07_duraklat")
 			print("OTO: duraklat durum=", ana.durum)
+		"stad":
+			for n in ana.saha.STADLAR.size():
+				ana.ayar["stad"] = n
+				ana._menu_secim("cpu")
+				await _bekle(3.5)
+				await _goruntu("stad_%d" % n)
+				ana.saha.gece_ayarla(true)
+				await _bekle(0.3)
+				await _goruntu("stad_%d_gece" % n)
+				ana.saha.gece_ayarla(false)
+				_kare_ms.clear()
+				await _bekle(3.0)
+				_olc("stadyum %d" % n)
 		"boyut":
 			ana._menu_secim("cpu")
 			get_window().size = Vector2i(960, 540)

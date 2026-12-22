@@ -46,7 +46,7 @@ func top_tahmin(t: float) -> Vector2:
 	var s := v.length()
 	if s < 0.05:
 		return p
-	var a := Mac.YER_SURTUNME + Mac.YER_SURUKLE * s * 0.5
+	var a := float(mac.zemin[0]) + float(mac.zemin[1]) * s * 0.5
 	var t_dur := s / a
 	var tt := minf(t, t_dur)
 	var d := s * tt - 0.5 * a * tt * tt

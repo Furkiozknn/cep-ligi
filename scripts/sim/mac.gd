@@ -14,6 +14,13 @@ const DIREK_R := 0.07
 const YERCEKIMI := 18.0
 const YER_SURTUNME := 2.6      # sabit yavaşlama (m/s²)
 const YER_SURUKLE := 0.28      # hıza orantılı yavaşlama (1/s)
+## Stadyum zeminleri topun davranışını değiştirir: [sabit yavaşlama, hızla yavaşlama, yerden sekme, duvardan sekme]
+const ZEMINLER := [
+	[YER_SURTUNME, YER_SURUKLE, SEKME, DUVAR_SEKME],   # mahalle: çim
+	[1.5, 0.19, 0.46, 0.7],                            # yayla: donmuş kar, top uzun kayar
+	[4.2, 0.36, 0.28, 0.6],                            # sahil: kum, top çabuk durur, az seker
+	[2.2, 0.25, 0.72, 0.88],                           # çatı: sert zemin, top çok seker
+]
 const HAVA_SURUKLE := 0.05
 const SEKME := 0.52
 const DUVAR_SEKME := 0.7
@@ -30,6 +37,8 @@ const KAZANAN_GOL := 3
 const KALECI_HIZ := 4.2
 const ATLAYIS_HIZ := 4.2
 const DT := 1.0 / 60.0
+
+var zemin: Array = ZEMINLER[0]
 # Pas zinciri: rakip kapmadan art arda ZINCIR_KOR isabetli pas topu kor yapar; o şut daha sert ve isabetlidir.
 const ZINCIR_KOR := 3
 const ZINCIR_PAS_BOY := 3.0    # daha kısa paslar zinciri uzatmaz
@@ -316,7 +325,7 @@ static func _parca_uzaklik(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return p.distance_to(a + ab * t)
 
 ## Yerden pasın, 'd' metre sonra yaklaşık 'varis' hızıyla ulaşması için ilk hız (top fiziğiyle aynı integrasyon).
-static func yer_hizi_bul(d: float, varis: float) -> float:
+static func yer_hizi_bul(d: float, varis: float, zemin: Array = ZEMINLER[0]) -> float:
 	var alt := 0.5
 	var ust := 40.0
 	for i in 22:
@@ -325,7 +334,7 @@ static func yer_hizi_bul(d: float, varis: float) -> float:
 		var x := 0.0
 		var ulasti := false
 		for n in 600:
-			v = maxf(v - (YER_SURTUNME + YER_SURUKLE * v) * DT, 0.0)
+			v = maxf(v - (zemin[0] + zemin[1] * v) * DT, 0.0)
 			x += v * DT
 			if x >= d:
 				ulasti = true
@@ -346,7 +355,7 @@ func pas_at(o: Oyuncu, nisan: Vector2, ara: bool) -> void:
 		nokta = hedef.konum + hedef.hiz * clampf(o.konum.distance_to(hedef.konum) / 16.0, 0.1, 0.6)
 	var v := nokta - o.konum
 	var d := v.length()
-	var hiz := yer_hizi_bul(d, 5.0 if ara else 8.5)
+	var hiz := yer_hizi_bul(d, 5.0 if ara else 8.5, zemin)
 	hiz = clampf(hiz, 6.0, 26.0)
 	var yon := v.normalized()
 	_birak(o)
@@ -700,7 +709,7 @@ func _top_fizigi(dt: float) -> void:
 		if yerde:
 			var v := Vector2(t.hiz.x, t.hiz.z)
 			var s := v.length()
-			var yeni := maxf(s - (YER_SURTUNME + YER_SURUKLE * s) * dt, 0.0)
+			var yeni := maxf(s - (zemin[0] + zemin[1] * s) * dt, 0.0)
 			if s > 1e-5:
 				v *= yeni / s
 			t.hiz = Vector3(v.x, 0.0, v.y)
@@ -713,7 +722,7 @@ func _top_fizigi(dt: float) -> void:
 			t.konum.y = TOP_R
 			if t.hiz.y < 0.0:
 				var once := -t.hiz.y
-				t.hiz.y = once * SEKME if once > 1.6 else 0.0
+				t.hiz.y = once * zemin[2] if once > 1.6 else 0.0
 				t.hiz.x *= 0.92
 				t.hiz.z *= 0.92
 				if once > 3.0:
@@ -728,7 +737,7 @@ func _carpismalar() -> void:
 	if absf(p.z) > SAHA_Z - TOP_R:
 		p.z = signf(p.z) * (SAHA_Z - TOP_R)
 		if signf(t.hiz.z) == signf(p.z):
-			t.hiz.z = -t.hiz.z * DUVAR_SEKME
+			t.hiz.z = -t.hiz.z * zemin[3]
 			_olay("duvar", {"guc": absf(t.hiz.z)})
 	# kale direkleri ve üst direk
 	for sx in [-1.0, 1.0]:
@@ -766,7 +775,7 @@ func _carpismalar() -> void:
 		if not ag_ici and absf(p.x) < SAHA_X + 0.3:
 			p.x = signf(p.x) * (SAHA_X - TOP_R)
 			if signf(t.hiz.x) == signf(p.x):
-				t.hiz.x = -t.hiz.x * DUVAR_SEKME
+				t.hiz.x = -t.hiz.x * zemin[3]
 				_olay("duvar", {"guc": absf(t.hiz.x)})
 		elif ag_ici or absf(p.x) >= SAHA_X + 0.3:
 			# ağın içi: arka ve yan ağ yumuşak durdurur

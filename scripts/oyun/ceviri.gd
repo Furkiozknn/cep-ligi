@@ -75,7 +75,7 @@ const TABLO := [
 	["orta", "medium"],
 	["zor", "hard"],
 	["AYARLAR", "SETTINGS"],
-	["Takımın: {}   (rakip: {})", "Your team: {}   (vs {})"],
+	["Takımın: {}   (rakip: {})", "Team: {}   (vs {})"],
 	["Maç süresi: # dakika", "Match length: # min"],
 	["Saat: {}", "Time of day: {}"],
 	["Gece (ışıklar açık)", "Night (floodlights)"],
@@ -128,4 +128,25 @@ const TABLO := [
 	["YARI FINAL", "SEMI-FINAL"],
 	["Cep Ligi'nde maç bitti: {} # – # {}. Rövanşa var mısın?", "Full time in Pocket League: {} # – # {}. Up for a rematch?"],
 	["{} # – # {}", "{} # – # {}"],
+	["TEKRAR", "REPLAY"],
+	["Stadyum: {}", "Stadium: {}"],
+	["Sırayla", "Rotating"],
+	["Her maç sıradaki stadyumda oynanır", "Each match is played in the next stadium"],
+	["Mahalle Stadı", "Local Stadium"],
+	["Kar Yaylası", "Snowy Highland"],
+	["Sahil", "Beach"],
+	["Çatı Katı", "Rooftop"],
+	["çim, tribünler dolu", "grass, packed stands"],
+	["donmuş kar: top uzun kayar", "frozen snow: the ball slides far"],
+	["kum: top çabuk durur, az seker", "sand: the ball stops fast and bounces little"],
+	["sert zemin: top çok seker", "hard floor: the ball bounces high"],
+]
+
+## Parmakla oynanırken: [Türkçe metin, dokunmatikte Türkçesi, dokunmatikte İngilizcesi].
+const DOKUNMA := [
+	["Pas {} · Şut {} (basılı tut) · Ara pası {} · Aşırt {} · Koş {} · Rakipte topken: {} müdahale, {} oyuncu değiştir · Esc duraklat", "Çubuğu sonuna kadar it: koş · Şut: basılı tut · Rakipte topken: Şut müdahale, Pas oyuncu değiştir", "Push the stick all the way: run · Shoot: hold · Defending: Shoot tackles, Pass switches"],
+	["1P: WASD, pas/şut/ara/aşırt {} {} {} {}   ·   2P: oklar, {} {} {} {}   ·   Esc duraklat", "İki kişilik maç klavye ister", "Two-player matches need a keyboard"],
+	["1. OYUNCU:  hareket {} {} {} {} · koş {} · pas {} · şut {} (basılı tut = güçlü) · ara pası {} · aşırt {}", "Soldaki çubukla yürü, sonuna kadar itince koşarsın. Sağda Şut (basılı tut = güçlü), Pas, Ara pas ve Aşırt.", "Move with the left stick; push it all the way to run. Shoot (hold = power), Pass, Through and Lob are on the right."],
+	["2. OYUNCU:  oklar · koş {} · pas {} · şut {} · ara {} · aşırt {}", "İki kişilik maç klavye ya da oyun kolu ister.", "Two-player matches need a keyboard or gamepad."],
+	["Top rakipteyken: şut tuşu = kayarak müdahale, pas tuşu = oyuncu değiştir. Havadaki topa şut = vole / röveşata.", "Top rakipteyken: Şut = kayarak müdahale, Pas = oyuncu değiştir. Havadaki topa Şut = vole / röveşata.", "Defending: Shoot = sliding tackle, Pass = switch player. Shoot a ball in the air = volley / overhead kick."],
 ]

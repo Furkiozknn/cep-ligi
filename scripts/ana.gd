@@ -42,7 +42,9 @@ var durum := "menu"               # menu, mac, duraklat, sonuc
 var dokun: CanvasLayer           # telefon tuşları
 var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
 var mod := "demo"                 # demo, cpu, iki_karsi, iki_ayni, antrenman
-var ayar := {"zorluk": 1, "sure": 150.0, "gece": false, "ses": true, "muzik": true, "takim": 0}
+var ayar := {"zorluk": 1, "sure": 150.0, "gece": false, "ses": true, "muzik": true, "takim": 0, "stad": -1}   # stad -1: her maç sıradaki stadyum
+var _stad_sira := 0
+const KUPA_STAD := [0, 1, 0]     # turların oynandığı stadyum
 var kayit := {"kolay": [0, 0, 0], "orta": [0, 0, 0], "zor": [0, 0, 0], "iki": [0, 0, 0]}
 var kupa := {"tur": 0, "kazanilan": 0, "en_iyi": 0, "hak": true}   # hak: yarı final/finalde bir kez yeniden oynama   # Cep Kupası: 3 tur, zorluk tur tur artar
 const KUPA_TURLAR := ["Çeyrek final", "Yarı final", "Final"]
@@ -95,6 +97,7 @@ func _ready() -> void:
 	dokun.durak_kay = Vector2(-60, 56)
 	add_child(dokun)
 	ortak = preload("res://scripts/oyun/ortak.gd").new()
+	ortak.taban = 0.5
 	ortak.adres = "https://furkiozknn.github.io/cep-ligi/"
 	ortak.menude = func() -> bool: return durum in ["menu", "duraklat"]
 	ortak.paylas = _paylas_metni
@@ -110,7 +113,7 @@ func _ready() -> void:
 	pas_balonu.modulate = Color(1, 1, 1)
 	pas_balonu.visible = false
 	add_child(pas_balonu)
-	saha.gece_ayarla(ayar["gece"])
+	saha.gece = ayar["gece"]
 	get_viewport().size_changed.connect(_boyut_degisti)
 	mac_baslat("demo")
 	_ana_menu()
@@ -210,6 +213,15 @@ func mac_baslat(yeni_mod: String) -> void:
 	etiketler.clear()
 	mac = Mac.new(_rng.randi())
 	mac.sure_sinir = ayar["sure"]
+	var no: int = ayar["stad"] if ayar["stad"] >= 0 else _stad_sira % Saha.STADLAR.size()
+	if mod == "kupa":
+		no = KUPA_STAD[clampi(int(kupa["tur"]), 0, 2)]
+	elif mod != "demo" and ayar["stad"] < 0:
+		_stad_sira += 1
+		_kayit_yaz()
+	if no != saha.stad or mod == "demo":
+		saha.stad_ayarla(no)
+	mac.zemin = Mac.ZEMINLER[no]
 	if mod == "antrenman":
 		mac.antrenman_kur()
 	elif mod == "demo":
@@ -284,6 +296,8 @@ func mac_baslat(yeni_mod: String) -> void:
 		ses.macta = true
 		arayuz.oyun_hud(true)
 		arayuz.ipucu.text = _ipucu_metni()
+		if no > 0:
+			arayuz.olay(Saha.STADLAR[no]["ad"], Saha.STADLAR[no]["not"], Palet.KREM, 1.8)
 		ses.kalabalik_baslat()
 	_insanlari_sec(true)
 
@@ -721,10 +735,11 @@ func _ana_menu() -> void:
 func _ayarlar_menu() -> void:
 	_menu_ekran = "ayarlar"
 	var z: String = ["Kolay", "Orta", "Zor"][ayar["zorluk"]]
-	arayuz.menu_goster("AYARLAR", "", [
+	arayuz.menu_goster("AYARLAR", "Her maç sıradaki stadyumda oynanır" if ayar["stad"] < 0 else Saha.STADLAR[ayar["stad"]]["not"], [
 		["Takımın: " + TAKIMLAR[ayar["takim"]]["ad"] + "   (rakip: " + TAKIMLAR[(ayar["takim"] + 1) % TAKIMLAR.size()]["ad"] + ")", "a_takim"],
 		["Zorluk: " + z, "a_zorluk"],
 		["Maç süresi: %d dakika" % int(ayar["sure"] / 60.0) if int(ayar["sure"]) % 60 == 0 else "Maç süresi: %.1f dakika" % (ayar["sure"] / 60.0), "a_sure"],
+		["Stadyum: " + ("Sırayla" if ayar["stad"] < 0 else Saha.STADLAR[ayar["stad"]]["ad"]), "a_stad"],
 		["Saat: " + ("Gece (ışıklar açık)" if ayar["gece"] else "Gündüz"), "a_gece"],
 		["Ses: " + ("Açık" if ayar["ses"] else "Kapalı"), "a_ses"],
 		["Müzik: " + ("Açık" if ayar["muzik"] else "Kapalı"), "a_muzik"],
@@ -764,6 +779,12 @@ func _menu_secim(ad: String) -> void:
 			var i := secenek.find(ayar["sure"])
 			ayar["sure"] = secenek[(i + 1) % secenek.size()]
 			_kayit_yaz()
+			_ayarlar_menu()
+		"a_stad":
+			ayar["stad"] = ayar["stad"] + 1 if ayar["stad"] + 1 < Saha.STADLAR.size() else -1
+			_kayit_yaz()
+			if mod == "demo":
+				mac_baslat("demo")
 			_ayarlar_menu()
 		"a_gece":
 			ayar["gece"] = not ayar["gece"]
@@ -902,6 +923,10 @@ func _kayit_yukle() -> void:
 			ayar["zorluk"] = clampi(int(a["zorluk"]), 0, 2)
 		if typeof(a.get("sure")) in [TYPE_INT, TYPE_FLOAT] and float(a["sure"]) in [90.0, 150.0, 240.0]:
 			ayar["sure"] = float(a["sure"])
+		if typeof(a.get("stad")) in [TYPE_INT, TYPE_FLOAT]:
+			ayar["stad"] = clampi(int(a["stad"]), -1, Saha.STADLAR.size() - 1)
+		if typeof(d.get("stad_sira")) in [TYPE_INT, TYPE_FLOAT]:
+			_stad_sira = maxi(0, int(d["stad_sira"]))
 		if typeof(a.get("gece")) == TYPE_BOOL:
 			ayar["gece"] = a["gece"]
 		if typeof(a.get("ses")) == TYPE_BOOL:
@@ -934,4 +959,4 @@ func _kayit_yukle() -> void:
 func _kayit_yaz() -> void:
 	var f := FileAccess.open(kayit_yolu, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"ayar": ayar, "kayit": kayit, "kupa": kupa}))
+		f.store_string(JSON.stringify({"ayar": ayar, "kayit": kayit, "kupa": kupa, "stad_sira": _stad_sira}))
