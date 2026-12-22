@@ -58,6 +58,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.2.0`: görsel yenileme. Yeni renk paleti (tek dosyada), konturlu oyuncular, top ve direkler, sadeleşen tribün, koyu zeminli okunur kontrol satırı.
 - `v0.3.0`: pas zinciri ve kor top.
 - `v0.3.1`: müzik ve müzik ayarı.
+- `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
 
 ## Lisans
 

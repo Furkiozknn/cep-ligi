@@ -39,6 +39,7 @@ var top_golge: MeshInstance3D
 var pas_balonu: Label3D
 var etiketler := []               # insan oyuncu üstündeki 1P/2P yazısı
 var durum := "menu"               # menu, mac, duraklat, sonuc
+var dokun: CanvasLayer           # telefon tuşları
 var mod := "demo"                 # demo, cpu, iki_karsi, iki_ayni, antrenman
 var ayar := {"zorluk": 1, "sure": 150.0, "gece": false, "ses": true, "muzik": true, "takim": 0}
 var kayit := {"kolay": [0, 0, 0], "orta": [0, 0, 0], "zor": [0, 0, 0], "iki": [0, 0, 0]}
@@ -86,6 +87,12 @@ func _ready() -> void:
 	arayuz = Arayuz.new()
 	add_child(arayuz)
 	arayuz.secim.connect(_menu_secim)
+	dokun = preload("res://scripts/oyun/dokunmatik.gd").new()
+	dokun.duzen = _dokun_duzen
+	dokun.kos_tusu = KEY_SHIFT
+	dokun.durak_yeri = Vector2(1.0, 0.0)
+	dokun.durak_kay = Vector2(-60, 56)
+	add_child(dokun)
 	_top_kur()
 	pas_balonu = Label3D.new()
 	pas_balonu.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -662,6 +669,12 @@ func _kamera(delta: float) -> void:
 	if _kam_sarsinti > 0.0:
 		_kam_sarsinti = maxf(_kam_sarsinti - delta, 0.0)
 		kamera.position += Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1), 0) * _kam_sarsinti * 0.25
+
+## Telefonda ekranda görünecek tuşlar.
+func _dokun_duzen() -> Array:
+	if durum != "mac":
+		return []
+	return [{"ad": "Şut", "tus": KEY_K}, {"ad": "Pas", "tus": KEY_J}, {"ad": "Ara pas", "tus": KEY_L}, {"ad": "Aşırt", "tus": KEY_I}]
 
 # ---------------- menüler ----------------
 
