@@ -40,6 +40,7 @@ var pas_balonu: Label3D
 var etiketler := []               # insan oyuncu üstündeki 1P/2P yazısı
 var durum := "menu"               # menu, mac, duraklat, sonuc
 var dokun: CanvasLayer           # telefon tuşları
+var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
 var mod := "demo"                 # demo, cpu, iki_karsi, iki_ayni, antrenman
 var ayar := {"zorluk": 1, "sure": 150.0, "gece": false, "ses": true, "muzik": true, "takim": 0}
 var kayit := {"kolay": [0, 0, 0], "orta": [0, 0, 0], "zor": [0, 0, 0], "iki": [0, 0, 0]}
@@ -93,6 +94,11 @@ func _ready() -> void:
 	dokun.durak_yeri = Vector2(1.0, 0.0)
 	dokun.durak_kay = Vector2(-60, 56)
 	add_child(dokun)
+	ortak = preload("res://scripts/oyun/ortak.gd").new()
+	ortak.adres = "https://furkiozknn.github.io/cep-ligi/"
+	ortak.menude = func() -> bool: return durum in ["menu", "duraklat"]
+	ortak.paylas = _paylas_metni
+	add_child(ortak)
 	_top_kur()
 	pas_balonu = Label3D.new()
 	pas_balonu.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -669,6 +675,10 @@ func _kamera(delta: float) -> void:
 	if _kam_sarsinti > 0.0:
 		_kam_sarsinti = maxf(_kam_sarsinti - delta, 0.0)
 		kamera.position += Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1), 0) * _kam_sarsinti * 0.25
+
+## Oyun sonunda paylaşılacak cümle.
+func _paylas_metni() -> String:
+	return "Cep Ligi'nde maç bitti: %s %d – %d %s. Rövanşa var mısın?" % [arayuz.takim_adlari[0], mac.skor[0], mac.skor[1], arayuz.takim_adlari[1]] if durum == "sonuc" else ""
 
 ## Telefonda ekranda görünecek tuşlar.
 func _dokun_duzen() -> Array:

@@ -1,5 +1,7 @@
 # Cep Ligi
 
+*English:* free browser game, [play it here](https://furkiozknn.github.io/cep-ligi/). The menu has a Türkçe/English button.
+
 **Oyna / Play:** https://furkiozknn.github.io/cep-ligi/ · [itch.io](https://furkiozknn.itch.io/cep-ligi)
 
 Kafesli sahada 4'e 4 arcade futbol. Pas ver, ara pası at, aşırt, şutu basılı tutup güçlendir; top duvardan
@@ -59,6 +61,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.3.0`: pas zinciri ve kor top.
 - `v0.3.1`: müzik ve müzik ayarı.
 - `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
+- `v0.5.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
 
 ## Lisans
 

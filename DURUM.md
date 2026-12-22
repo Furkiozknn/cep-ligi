@@ -1,4 +1,4 @@
-# Cep Ligi — durum (22.12.2026, sürüm 0.4.0)
+# Cep Ligi — durum (22.12.2026, sürüm 0.5.0)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve ses efektleri kodla üretilir; müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
@@ -50,3 +50,7 @@ godot --path "D:\Claude Code\oyunlar\mini-futbol"
 ## Dokunmatik (v0.4.0, 22.12.2026)
 - `dokunmatik.gd` dokunuşu klavye tuşuna çevirir; düğmeler `ana.gd`/`main.gd` içindeki `_dokun_duzen` ile seçilir. Üretilen tuşlar `ekran_tusu` meta işareti taşır (cihaz no değiştirilirse InputMap eşleşmez).
 - 844x390 ve dik ekran benzetiminde denendi; gerçek telefonda denenmedi.
+
+## Dil, ses, paylaşma (v0.5.0, 22.12.2026)
+- dokunmatik.gd ile aynı klasördeki `ortak.gd`, `dil.gd`, `ceviri.gd`. Kodda Türkçe metin anahtardır; yeni metin ekleyince `ceviri` tablosuna İngilizcesi de eklenir (`#` sayı, `{}` herhangi metin, sıra aynı kalmalı).
+- Çevrilmemiş metinler: `godot --path . -- --dil=en` kapanırken `EKSIK` satırı yazar.
