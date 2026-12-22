@@ -7,7 +7,7 @@ seker, oyun durmaz. Bilgisayara karşı, üç turluk Cep Kupası, iki kişilik m
 yapıldı; bütün görseller ve sesler kodla üretilir.
 
 A 4-a-side arcade football game in a walled cage pitch, made with Godot 4.7: pass, through-ball, lob and charge
-your shot; the ball bounces off the walls and play never stops. Versus AI, a three-round cup, two local
+your shot; three passes in a row set the ball ablaze for a harder strike; the ball bounces off the walls and play never stops. Versus AI, a three-round cup, two local
 two-player modes and practice.
 
 ![Cep Ligi](yayin-gorsel/ekran-2.png)
@@ -29,6 +29,7 @@ Top rakipteyken şut tuşu kayarak müdahale, pas tuşu oyuncu değiştirir. Hav
 ## Özellikler
 
 - Elle yazılmış top fiziği: sürtünme, sekme, direk, duvar, ağ
+- **Pas zinciri:** rakip kapmadan art arda üç pas topu kor yapar; sonraki şut daha sert gider ve kaleci onu tutamaz
 - Üç zorlukta yapay zekâ, dört takım, gece modu
 - Cep Kupası (kayıtlı), altın gol, gol sonrası ağır çekim tekrar, maç sonu istatistikleri
 - İki kişi karşı karşıya ya da aynı takımda (aynı klavye)
@@ -55,6 +56,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
 - `v0.2.0`: görsel yenileme. Yeni renk paleti (tek dosyada), konturlu oyuncular, top ve direkler, sadeleşen tribün, koyu zeminli okunur kontrol satırı.
+- `v0.3.0`: pas zinciri ve kor top.
 
 ## Lisans
 

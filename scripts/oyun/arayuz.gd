@@ -26,6 +26,7 @@ var _menu_alt: Label
 var ayarlar := {}
 var _olay_tw: Tween
 var _cipler := []
+var _korlar := [[], []]      # takım başına pas zinciri noktaları
 
 func renkleri_yenile() -> void:
 	for i in _cipler.size():
@@ -153,12 +154,36 @@ func _skor_kur() -> void:
 		cip.custom_minimum_size = Vector2(10, 26)
 		cip.color = takim_renk[i]
 		_cipler.append(cip)
+	for i in 2:
+		for n in 3:
+			var nokta := Panel.new()
+			nokta.custom_minimum_size = Vector2(12, 12)
+			nokta.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var ns := StyleBoxFlat.new()
+			ns.set_corner_radius_all(6)
+			nokta.add_theme_stylebox_override("panel", ns)
+			_korlar[i].append(ns)
+			nokta.set_meta("takim", i)
+			h.add_child(nokta)
+		if i == 0:
+			_skor_orta(h)
+	zincir_goster(-1, 0)
+	sure_yazi = _etiket("", 18, P.VURGU)
+	v.add_child(sure_yazi)
+
+## Pas zinciri noktaları: dışarıdan skora doğru dolar; üçü de doluysa kor.
+func zincir_goster(takim: int, n: int) -> void:
+	for i in 2:
+		for k in 3:
+			var sira: int = k if i == 0 else 2 - k
+			var dolu: bool = i == takim and sira < n
+			_korlar[i][k].bg_color = (P.KOR if n >= 3 else P.VURGU) if dolu else Color(1, 1, 1, 0.13)
+
+func _skor_orta(h: HBoxContainer) -> void:
 	h.add_child(_cipler[0])
 	skor_yazi = _etiket("", 28, Color.WHITE)
 	h.add_child(skor_yazi)
 	h.add_child(_cipler[1])
-	sure_yazi = _etiket("", 18, P.VURGU)
-	v.add_child(sure_yazi)
 
 func skor_guncelle(skor: Array, sure: float, sinir: float, altin: bool, mod: String) -> void:
 	skor_yazi.text = "%s   %d  –  %d   %s" % [takim_adlari[0], skor[0], skor[1], takim_adlari[1]]
@@ -297,5 +322,6 @@ func kontrol_metni() -> String:
 	t += "2. OYUNCU:  oklar · koş %s · pas %s · şut %s · ara %s · aşırt %s\n" % [
 		Girdi.tus_adi(2, "kos"), Girdi.tus_adi(2, "pas"), Girdi.tus_adi(2, "sut"), Girdi.tus_adi(2, "ara"), Girdi.tus_adi(2, "asirt")]
 	t += "Top rakipteyken: şut tuşu = kayarak müdahale, pas tuşu = oyuncu değiştir. Havadaki topa şut = vole / röveşata.\n"
+	t += "Pas zinciri: rakip kapmadan art arda 3 pas topu kor yapar; sonraki şut daha sert gider, kaleci tutamaz.\n"
 	t += "Oyun kolu: sol çubuk, A pas, B şut, Y ara pası, X aşırt, RB/RT koş. Esc / Start = duraklat."
 	return t

@@ -10,6 +10,7 @@ const LACIVERT_ACIK := Color("#34446b")
 const DENIZ := Color("#3d6e9e")       # pano, çatı altı
 const MERCAN := Color("#e0614a")      # pano ikinci rengi
 const VURGU := Color("#ffd23f")       # tek vurgu: seçili oyuncu, başlık, gol, şarj
+const KOR := Color("#ff7a2e")          # kor top (pas zinciri)
 const CIM1 := Color("#3f7d45")
 const CIM2 := Color("#4a8a4e")
 const TOON_GOLGE := Color("#8f97c8")  # toon gölgesi (soğuk), güneş sıcak

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Pencere açmadan çekirdek denetimleri: top fiziği, gol, pas, şut, kaleci, yapay zekâ maçları.
-## godot --headless --path . --script res://tests/test_cekirdek.gd
+## godot --headless --path . --script res://tests/test_cekirdek.gd [-- test_maclar test_zor_kolay]   (adlar verilirse yalnız onlar; ayrı süreçlerde yan yana koşabilir)
 
 const Mac = preload("res://scripts/sim/mac.gd")
 const Yz = preload("res://scripts/sim/yz.gd")
@@ -13,7 +13,10 @@ func _process(_d: float) -> bool:
 	if _bitti:
 		return true
 	_bitti = true
-	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_maclar"]:
+	var secili := OS.get_cmdline_user_args()
+	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_zincir", "test_maclar", "test_zor_kolay"]:
+		if not secili.is_empty() and not f in secili:
+			continue
 		print("# ", f)
 		call(f)
 	print("SONUC: %d gecti, %d kaldi" % [gecen, kalan])
@@ -249,6 +252,75 @@ func test_santra() -> void:
 	var s2 := _yz_mac(42, 1, 1, 60.0)
 	bekle(s1["iz"] == s2["iz"], "aynı tohum aynı sonuç (belirlenimci)")
 
+## Takım 0'ın saha oyuncuları (1, 2, 3) üçgende; rakipler uzakta.
+func _zincir_mac() -> Mac:
+	var m := _bos_mac()
+	for o in m.oyuncular:
+		if o.takim == 1:
+			o.konum = Vector2(-18, -11 + (o.no - 4) * 1.0)
+	m.oyuncular[1].konum = Vector2(0, -4)
+	m.oyuncular[2].konum = Vector2(8, 0)
+	m.oyuncular[3].konum = Vector2(0, 5)
+	m.topu_ver(m.oyuncular[1])
+	return m
+
+func _pas_ver(m: Mac, hedef: int) -> void:
+	var o = m.oyuncular[m.top.sahip]
+	m.pas_at(o, (m.oyuncular[hedef].konum - o.konum).normalized(), false)
+	for i in 180:
+		m.adim({})
+		if m.top.sahip == hedef:
+			return
+
+func test_zincir() -> void:
+	var m := _zincir_mac()
+	bekle(m.zincir == 0, "zincir sıfırdan başlar")
+	_pas_ver(m, 2)
+	bekle(m.zincir == 1 and m.zincir_takim == 0, "isabetli pas zinciri başlatır", str(m.zincir))
+	_pas_ver(m, 3)
+	_pas_ver(m, 1)
+	bekle(m.zincir == Mac.ZINCIR_KOR, "üç pas topu kor yapar", str(m.zincir))
+	# kor şut aynı tohumda düz şuttan serttir ve zinciri harcar
+	var o = m.oyuncular[1]
+	m.sut(o, 0.6, Vector2.ZERO)
+	var kor_hiz := Vector2(m.top.hiz.x, m.top.hiz.z).length()
+	bekle(m.kor_sut and m.zincir == 0 and m.istatistik["kor_sut"][0] == 1, "kor şut zinciri harcar")
+	var d := _zincir_mac()
+	d.sut(d.oyuncular[1], 0.6, Vector2.ZERO)
+	var duz_hiz := Vector2(d.top.hiz.x, d.top.hiz.z).length()
+	bekle(not d.kor_sut and kor_hiz > duz_hiz * 1.1, "kor şut daha sert", "%.1f / %.1f" % [kor_hiz, duz_hiz])
+	# rakip kapınca zincir biter
+	m = _zincir_mac()
+	_pas_ver(m, 2)
+	m._sahiplen(m.oyuncular[5])
+	bekle(m.zincir == 0 and m.zincir_takim == 1, "rakip kapınca zincir biter")
+	# kısa pas sayılmaz
+	m = _zincir_mac()
+	m.oyuncular[2].konum = Vector2(2.6, -4)
+	_pas_ver(m, 2)
+	bekle(m.zincir == 0 and m.istatistik["pas_ok"][0] == 1, "kısa pas zinciri uzatmaz")
+	# pas gelmezse soğur
+	m = _zincir_mac()
+	_pas_ver(m, 2)
+	_kos(m, Mac.ZINCIR_SURE + 0.5)
+	bekle(m.zincir == 0, "beklenirse top soğur", str(m.zincir))
+	# kaleci kor şutu tutamaz, çeler
+	m = _zincir_mac()
+	var k = m.kaleci_of(1)
+	k.konum = Vector2(19, 0)
+	m.kor_sut = true
+	m.top.sahip = -1
+	m.top.son_dokunan = 1
+	m.top.konum = Vector3(17, 0.8, 0)
+	m.top.hiz = Vector3(18, 1.0, 0)
+	var ne := ""
+	for i in 20:
+		m.adim({})
+		for ol in m.olaylar:
+			if ol["tur"] in ["tutus", "celme"] and ne == "":
+				ne = ol["tur"]
+	bekle(ne == "celme", "kaleci kor şutu tutamaz, çeler", ne)
+
 func _yz_mac(tohum: int, z0: int, z1: int, sn: float) -> Dictionary:
 	var m := Mac.new(tohum)
 	m.sure_sinir = sn
@@ -260,7 +332,7 @@ func _yz_mac(tohum: int, z0: int, z1: int, sn: float) -> Dictionary:
 	var nan := false
 	var iz := 0.0
 	var adim := 0
-	while m.durum != "bitti" and adim < int((sn + 120.0) / Mac.DT):
+	while m.durum != "bitti" and adim < int((sn + 240.0) / Mac.DT):
 		var k := y0.komutlar(Mac.DT)
 		k.merge(y1.komutlar(Mac.DT))
 		m.adim(k)
@@ -277,7 +349,7 @@ func _yz_mac(tohum: int, z0: int, z1: int, sn: float) -> Dictionary:
 		else:
 			takili = 0.0
 		iz += p.x * 0.001
-	return {"skor": m.skor, "ist": m.istatistik, "takili": en_takili, "disari": disari, "nan": nan, "iz": snappedf(iz, 0.0001), "sure": m.sure, "durum": m.durum}
+	return {"altin": m.altin_gol, "skor": m.skor, "ist": m.istatistik, "takili": en_takili, "disari": disari, "nan": nan, "iz": snappedf(iz, 0.0001), "sure": m.sure, "durum": m.durum}
 
 func test_maclar() -> void:
 	var t0 := Time.get_ticks_msec()
@@ -293,10 +365,11 @@ func test_maclar() -> void:
 	var n := 12
 	var gol_t := [0, 0]
 	var kurt := [0, 0]
+	var kor := [0, 0]
 	for i in n:
 		var r := _yz_mac(1000 + i, 1, 1, 150.0)
 		toplam_gol += r["skor"][0] + r["skor"][1]
-		gol_say.append("%d-%d" % r["skor"])
+		gol_say.append(("%d-%d" % r["skor"]) + ("*" if r["altin"] else ""))
 		en_takili = maxf(en_takili, r["takili"])
 		disari += r["disari"]
 		nan = nan or r["nan"]
@@ -305,11 +378,16 @@ func test_maclar() -> void:
 		for t in 2:
 			gol_t[t] += r["skor"][t]
 			kurt[t] += r["ist"]["kurtaris"][t]
+			kor[0] += r["ist"]["kor_sut"][t]
+			kor[1] += r["ist"]["kor_gol"][t]
 			sut[t] += r["ist"]["sut"][t]
 			pas[t] += r["ist"]["pas"][t]
 			pas_ok[t] += r["ist"]["pas_ok"][t]
 	var ms := Time.get_ticks_msec() - t0
 	print("  orta-orta %d mac: %s  gol/mac %.1f  sut %s pas %s isabetli %s  en uzun durgun top %.1f sn  (%d ms)  takim gol %s kurtaris %s" % [n, gol_say, float(toplam_gol) / n, sut, pas, pas_ok, en_takili, ms, gol_t, kurt])
+	print("  kor sut/gol: ", kor)
+	bekle(kor[0] * 2 >= n, "yapay zekâ en az iki maçta bir kor şut çeker", str(kor))
+	bekle(kor[1] * 2 <= toplam_gol, "kor goller bütün gollerin yarısını geçmez", "%d/%d" % [kor[1], toplam_gol])
 	bekle(not nan, "NaN yok")
 	bekle(disari == 0, "top sahadan çıkmaz", str(disari))
 	bekle(biten == n, "her maç biter (süre + altın gol)", "%d/%d" % [biten, n])
@@ -318,7 +396,9 @@ func test_maclar() -> void:
 	bekle(en_takili < 4.0, "top 4 sn'den uzun sahipsiz durmaz", "%.1f" % en_takili)
 	bekle(pas[0] + pas[1] > n * 20, "takımlar pas yapıyor", str(pas))
 	bekle(float(pas_ok[0] + pas_ok[1]) / maxf(pas[0] + pas[1], 1) > 0.45, "pasların yarıya yakını isabetli", "%d/%d" % [pas_ok[0] + pas_ok[1], pas[0] + pas[1]])
-	# zorluk farkı: zor, kolayı yenmeli
+
+## Zorluk farkı: zor, kolayı yenmeli.
+func test_zor_kolay() -> void:
 	var zor_gol := 0
 	var kolay_gol := 0
 	for i in 8:

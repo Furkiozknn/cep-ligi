@@ -8,6 +8,7 @@ const OyuncuGorsel = preload("res://scripts/oyun/oyuncu_gorsel.gd")
 const Girdi = preload("res://scripts/oyun/girdi.gd")
 const Ses = preload("res://scripts/oyun/ses.gd")
 const Arayuz = preload("res://scripts/oyun/arayuz.gd")
+const Palet = preload("res://scripts/oyun/palet.gd")
 const TOP_SHADER = preload("res://shaders/top.gdshader")
 const GOLGE_SHADER = preload("res://shaders/golge.gdshader")
 signal olay_oldu(ol: Dictionary)
@@ -32,6 +33,8 @@ var insan_takim := []             # her girdinin takımı
 var gorseller := []
 var top_dugum: Node3D
 var top_mesh: MeshInstance3D
+var top_iz: CPUParticles3D
+var _isi := 0.0                    # topun görünen sıcaklığı (0..1)
 var top_golge: MeshInstance3D
 var pas_balonu: Label3D
 var etiketler := []               # insan oyuncu üstündeki 1P/2P yazısı
@@ -141,6 +144,33 @@ func _top_kur() -> void:
 	tm.next_pass = Saha.kontur_mat()
 	top_mesh.material_override = tm
 	top_dugum.add_child(top_mesh)
+	# kor topun arkasında kalan kıvılcımlar
+	top_iz = CPUParticles3D.new()
+	top_iz.local_coords = false
+	top_iz.amount = 26
+	top_iz.lifetime = 0.45
+	top_iz.emitting = false
+	var kure := SphereMesh.new()
+	kure.radius = 0.13
+	kure.height = 0.26
+	kure.radial_segments = 6
+	kure.rings = 3
+	var im := StandardMaterial3D.new()
+	im.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	im.vertex_color_use_as_albedo = true
+	kure.material = im
+	top_iz.mesh = kure
+	top_iz.gravity = Vector3(0, 1.5, 0)
+	top_iz.direction = Vector3.UP
+	top_iz.spread = 60.0
+	top_iz.initial_velocity_min = 0.2
+	top_iz.initial_velocity_max = 0.9
+	var egri := Curve.new()
+	egri.add_point(Vector2(0, 1))
+	egri.add_point(Vector2(1, 0))
+	top_iz.scale_amount_curve = egri
+	top_iz.color = Palet.KOR
+	top_dugum.add_child(top_iz)
 	top_golge = MeshInstance3D.new()
 	top_golge.mesh = _golge_mesh()
 	var gm := ShaderMaterial.new()
@@ -325,6 +355,7 @@ func _process(delta: float) -> void:
 	_hiz_olcek = move_toward(_hiz_olcek, 1.0, delta * 1.2)
 	_kamera(delta)
 	if mod != "demo":
+		arayuz.zincir_goster(mac.zincir_takim, mac.zincir)
 		arayuz.skor_guncelle(mac.skor, mac.sure, mac.sure_sinir, mac.altin_gol, mod)
 		if mod == "antrenman":
 			arayuz.antrenman_yazi.text = "Şut %d   ·   Gol %d" % [_antrenman["sut"], _antrenman["gol"]]
@@ -353,6 +384,7 @@ func _adim() -> void:
 				k = oto_girdi[i]
 			else:
 				k = g.komut(mac, Mac.DT)
+			_pas_karsila(insan_takim[i], g.oyuncu, k)
 			if k.degistir:
 				_degistir(i)
 				k = Mac.Komut.new()
@@ -364,6 +396,14 @@ func _adim() -> void:
 	_kaydet_kare()
 	for ol in mac.olaylar:
 		_olay(ol)
+
+## Takımın pası havadayken oyuncu yön vermiyorsa alıcı topa kendisi koşar (pas boşa gitmesin); yön verilirse karışmaz.
+func _pas_karsila(takim: int, no: int, k: Mac.Komut) -> void:
+	if mac.top.sahip >= 0 or k.hareket.length() > 0.2 or not mac.pas_yolda(takim):
+		return
+	var o = mac.oyuncular[no]
+	yzler[takim]._git(o, k, yzler[takim].yetisme(o)[1], 0.4)
+	k.kos = true
 
 func _olay(ol: Dictionary) -> void:
 	olay_oldu.emit(ol)
@@ -381,7 +421,9 @@ func _olay(ol: Dictionary) -> void:
 				pas_balonu.text = "ARA PASI!" if tur == "ara" else "PAS!"
 		"sut", "vole", "rovesata":
 			ses.cal("vurus", db + 2.0)
-			_kam_sarsinti = 0.15
+			_kam_sarsinti = 0.35 if ol.get("kor", false) else 0.15
+			if ol.get("kor", false):
+				ses.cal("duvar", db, 0.6)
 			if tur == "rovesata" and not demo:
 				arayuz.olay("RÖVEŞATA!", "", Color(1, 0.85, 0.3), 0.6)
 			if mod == "antrenman":
@@ -390,6 +432,17 @@ func _olay(ol: Dictionary) -> void:
 			ses.cal("pas", db, 0.8)
 			if mod == "antrenman" and ol["sut"]:
 				_antrenman["sut"] += 1
+		"zincir":
+			ses.cal("tik", db - 6.0, 1.0 + 0.25 * int(ol["n"]))
+			if not demo and _insan_takimi(ol["takim"]):
+				if int(ol["n"]) >= Mac.ZINCIR_KOR:
+					ses.cal("oh", db - 4.0, 1.2)
+					arayuz.olay("KOR TOP!", "şimdi vur: kaleci tutamaz", Palet.KOR, 0.7)
+				else:
+					pas_balonu.visible = true
+					pas_balonu.set_meta("hedef", ol["oyuncu"])
+					pas_balonu.set_meta("sure", 0.8)
+					pas_balonu.text = "ZİNCİR %d" % int(ol["n"])
 		"kontrol":
 			ses.cal("zip", db - 10.0, 1.3)
 		"duvar":
@@ -461,7 +514,7 @@ func _gol(ol: Dictionary) -> void:
 		arayuz.olay("GOL!", alt, Color(1, 0.85, 0.25), 0.8)
 		mac.durum_sure = 1.6
 		return
-	arayuz.olay("ALTIN GOL!" if mac.altin_gol else "GOL!", alt, arayuz.takim_renk[t].lightened(0.35), 1.2)
+	arayuz.olay("ALTIN GOL!" if mac.altin_gol else ("KOR GOL!" if ol.get("kor", false) else "GOL!"), alt, arayuz.takim_renk[t].lightened(0.35), 1.2)
 	# kutlama + ağır çekim tekrar: gol durumunu uzat, kısa beklemeden sonra tekrarı başlat
 	_hiz_olcek = 0.3
 	mac.durum_sure = 1.6
@@ -475,7 +528,7 @@ func _gol(ol: Dictionary) -> void:
 # ---------------- tekrar ----------------
 
 func _kaydet_kare() -> void:
-	var kare := {"top": mac.top.konum, "donus": mac.top.donus, "o": []}
+	var kare := {"top": mac.top.konum, "donus": mac.top.donus, "isi": _isi_hedef(), "o": []}
 	for o in mac.oyuncular:
 		kare["o"].append([o.konum, o.yon, o.hiz, o.durum, o.durum_sure, o.kosu_faz, o.vurus_anim, o.vurus_tur, o.atlayis_yon])
 	_kayit_halka.append(kare)
@@ -525,6 +578,7 @@ func _tekrar_oynat(delta: float) -> void:
 		sahte.vurus_tur = v[7]
 		sahte.atlayis_yon = v[8]
 		gorseller[i].guncelle(sahte, delta, _zaman)
+	_isi_goster(kare["isi"], delta)
 	_top_goster(kare["top"], kare["donus"], delta)
 
 # ---------------- görseller ve kamera ----------------
@@ -554,7 +608,18 @@ func _gorselleri_guncelle(delta: float) -> void:
 		var p2: Vector2 = mac.oyuncular[h].konum
 		pas_balonu.position = Vector3(p2.x, 2.5, p2.y)
 		pas_balonu.visible = s > 0.0
+	_isi_goster(_isi_hedef(), delta)
 	_top_goster(mac.top.konum, mac.top.donus, delta)
+
+func _isi_hedef() -> float:
+	if mac.kor_sut:
+		return 1.0
+	return [0.0, 0.3, 0.55, 1.0][mini(mac.zincir, 3)]
+
+func _isi_goster(hedef: float, delta: float) -> void:
+	_isi = move_toward(_isi, hedef, delta * 4.0)
+	(top_mesh.material_override as ShaderMaterial).set_shader_parameter("isi", _isi)
+	top_iz.emitting = _isi > 0.8
 
 var _top_basis := Basis()
 var _onceki_top := Vector3.ZERO
@@ -752,7 +817,7 @@ func _mac_sonu() -> void:
 	var satirlar := [
 		["%d – %d" % [s[0], s[1]], ""],
 		["Şut:  %d – %d     İsabetli:  %d – %d" % [ist["sut"][0], ist["sut"][1], ist["isabet"][0], ist["isabet"][1]], ""],
-		["Pas (isabetli/toplam):  %d/%d – %d/%d" % [ist["pas_ok"][0], ist["pas"][0], ist["pas_ok"][1], ist["pas"][1]], ""],
+		["Pas (isabetli/toplam):  %d/%d – %d/%d     Kor şut:  %d – %d" % [ist["pas_ok"][0], ist["pas"][0], ist["pas_ok"][1], ist["pas"][1], ist["kor_sut"][0], ist["kor_sut"][1]], ""],
 		["Topa sahip olma:  %%%d – %%%d     Kurtarış:  %d – %d" % [int(round(ist["topa_sahip"][0] / top_sure * 100.0)), int(round(ist["topa_sahip"][1] / top_sure * 100.0)), ist["kurtaris"][0], ist["kurtaris"][1]], ""],
 	]
 	satirlar.append_array(dugmeler)

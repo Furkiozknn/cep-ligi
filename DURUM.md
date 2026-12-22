@@ -1,4 +1,4 @@
-# Cep Ligi — durum (18.12.2026)
+# Cep Ligi — durum (22.12.2026, sürüm 0.3.0)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve ses kodla üretilir.
 
@@ -6,6 +6,15 @@ Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve s
 - **Değerlendirme:** 18.12.2026 (genel 6,2/10).
 - **Son yedek:** `_yedek\mini-futbol_20261218-235921_gorsel-yenileme.zip`
 - **Yayın görselleri:** `yayin-gorsel\` (7 dosya; kapak/ikon/afiş `araclar\yayin_uret.tscn` ile üretilir).
+
+## Pas zinciri (0.3.0, 22.12.2026)
+
+- Rakip kapmadan art arda 3 isabetli pas (en az 3 m) topu kor yapar. Sonraki şut %15 hızlı, daha isabetli; kaleci tutamaz, yalnız çeler.
+- Rakip kaparsa, kaleci alırsa ya da şut çekilirse zincir biter; 8 sn pas gelmezse bir kademe soğur.
+- Gösterge: skorun iki yanında üçer nokta, ısınan ve iz bırakan top, "KOR TOP!" ve "KOR GOL!" yazıları, maç sonunda kor şut sayısı.
+- Paslar artık daha sert gider (yere varış hızı 5 yerine 8,5 m/s): yapay zekâ maçlarında isabet %49'dan %64'e çıktı, pas sayısı 374'ten 523'e (12 maç). Gol ortalaması aynı kaldı (3,8).
+- Pas yoldayken yön verilmezse seçili oyuncu topu kendisi karşılar.
+- Yapay zekâ da zincir kurar (yaklaşık üç maçta iki kor şut) ve kor topla daha uzaktan vurur.
 
 ## Görsel yenileme (18.12.2026)
 
@@ -22,7 +31,7 @@ Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve s
 godot --path "D:\Claude Code\oyunlar\mini-futbol"
 ```
 
-- Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd` (34/34 geçiyor)
+- Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd` (45/45 geçiyor; `-- test_maclar` gibi adla bölünebilir)
 - Senaryolar: `-- --oto=mac` (`antrenman`, `boyut`, `iki`, `perf`); profiller: `-- --profil=siradan,acemi,... --etiket=x`
 
 ## Doğrulanan
@@ -36,4 +45,4 @@ godot --path "D:\Claude Code\oyunlar\mini-futbol"
 ## Bilinen eksik
 
 - Oyun kolu denenmedi (kod var). Ses kulakla dinlenmedi.
-- Pas az kullanılıyor; içerik az (4 takım, 1 stadyum); paylaşma yok.
+- İçerik az (4 takım, 1 stadyum); paylaşma yok.

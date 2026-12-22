@@ -1,6 +1,7 @@
 shader_type spatial;
 // Top: ikosahedron köşelerinde siyah beşgenler, toon ışık.
 varying vec3 yerel;
+uniform float isi : hint_range(0.0, 1.0) = 0.0;  // pas zinciri: 1 = kor top
 void vertex() { yerel = normalize(VERTEX); }
 void fragment() {
 	float p = 0.5257311;
@@ -11,7 +12,8 @@ void fragment() {
 	float en = 0.0;
 	for (int i = 0; i < 12; i++) { en = max(en, dot(yerel, k[i])); }
 	float siyah = smoothstep(0.935, 0.945, en);
-	ALBEDO = mix(vec3(0.97), vec3(0.08, 0.08, 0.1), siyah);
+	ALBEDO = mix(mix(vec3(0.97), vec3(1.0, 0.62, 0.25), isi * 0.8), vec3(0.08, 0.08, 0.1), siyah);
+	EMISSION = mix(vec3(1.0, 0.35, 0.05) * 0.55, vec3(1.0, 0.75, 0.2) * 1.4, siyah) * isi * isi * (0.85 + 0.15 * sin(TIME * 14.0));
 }
 void light() {
 	float d = dot(NORMAL, LIGHT);

@@ -186,7 +186,8 @@ func _topla(o, k, karar: bool) -> void:
 	# şut
 	var kaleci_z: float = kaleci.konum.y if kaleci != null else 0.0
 	var aci_iyi: bool = absf(o.konum.y) < Mac.KALE_Z + dk * 0.55
-	if dk < ayar["sut_mesafe"] and aci_iyi:
+	var kor: bool = mac.zincir >= Mac.ZINCIR_KOR and mac.zincir_takim == takim
+	if dk < ayar["sut_mesafe"] * (1.5 if kor else 1.0) and aci_iyi:
 		var serit := _serit_kapali(o.konum, kale)
 		if serit < 1 or dk < 6.0 or rng.randf() < 0.25:
 			k.nisan = Vector2(0, -signf(kaleci_z - o.konum.y * 0.15 + rng.randf_range(-0.5, 0.5)))
@@ -205,12 +206,21 @@ func _topla(o, k, karar: bool) -> void:
 	elif baski < 3.0:
 		pas_istek = 0.25
 	else:
-		pas_istek = 0.06
+		pas_istek = 0.06 + 0.08 * ayar["pas_akli"]
+	# zincir başladıysa kor topa kadar sürdür: yan pasları da değerlendir, daha az nazlan
+	var esik := 0.2
+	if mac.zincir_takim == takim and mac.zincir > 0 and not kor:
+		pas_istek += 0.5 * ayar["pas_akli"]
+		esik = -0.1
+		for yan in [-1.0, 1.0]:
+			var h2: Dictionary = mac.pas_hedefi(o, Vector2(s * 0.3, yan), false)
+			if h2["hedef"] != null and h2["puan"] > h["puan"]:
+				h = h2
 	if h_ara["hedef"] != null and h_ara["puan"] > 1.0 and h_ara["hedef"].konum.x * s > o.konum.x * s:
 		if rng.randf() < pas_istek * ayar["pas_akli"] + 0.08:
 			k.ara = true
 			return
-	if h["hedef"] != null and h["puan"] > 0.2 and rng.randf() < pas_istek:
+	if h["hedef"] != null and h["puan"] > esik and rng.randf() < pas_istek:
 		k.pas = true
 		k.nisan = (h["hedef"].konum - o.konum).normalized()
 
