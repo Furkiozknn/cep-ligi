@@ -4,7 +4,7 @@
 
 Kafesli sahada 4'e 4 arcade futbol. Pas ver, ara pası at, aşırt, şutu basılı tutup güçlendir; top duvardan
 seker, oyun durmaz. Bilgisayara karşı, üç turluk Cep Kupası, iki kişilik modlar ve antrenman var. Godot 4.7 ile
-yapıldı; bütün görseller ve sesler kodla üretilir.
+yapıldı; görseller ve ses efektleri kodla üretilir, tek hazır varlık müziktir (CC0).
 
 A 4-a-side arcade football game in a walled cage pitch, made with Godot 4.7: pass, through-ball, lob and charge
 your shot; three passes in a row set the ball ablaze for a harder strike; the ball bounces off the walls and play never stops. Versus AI, a three-round cup, two local
@@ -57,7 +57,10 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
 - `v0.2.0`: görsel yenileme. Yeni renk paleti (tek dosyada), konturlu oyuncular, top ve direkler, sadeleşen tribün, koyu zeminli okunur kontrol satırı.
 - `v0.3.0`: pas zinciri ve kor top.
+- `v0.3.1`: müzik ve müzik ayarı.
 
 ## Lisans
 
-MIT. Bkz. [LICENSE](LICENSE).
+Kod MIT. Bkz. [LICENSE](LICENSE).
+
+Müzik: "Sketchbook 2024-08-01", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.

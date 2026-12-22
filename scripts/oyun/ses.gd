@@ -1,11 +1,14 @@
 extends Node
-## Bütün sesler başlangıçta kodla üretilir (hazır ses dosyası yok).
+## Efektler başlangıçta kodla üretilir; tek hazır dosya müzik (CC0, muzik/KAYNAK.txt).
 
 const HZ := 22050
 var sesler := {}
 var acik := true
 var _oynaticilar: Array = []
 var _kalabalik: AudioStreamPlayer
+var muzik_acik := true
+var macta := false
+var _muzik: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 var kalabalik_hedef := -14.0
 
@@ -31,12 +34,25 @@ func _ready() -> void:
 	_kalabalik.stream = sesler["kalabalik"]
 	_kalabalik.volume_db = -60.0
 	add_child(_kalabalik)
+	_muzik = AudioStreamPlayer.new()
+	var ogg: AudioStreamOggVorbis = load("res://muzik/kafes.ogg")
+	ogg.loop = true
+	_muzik.stream = ogg
+	_muzik.volume_db = -50.0
+	add_child(_muzik)
 
 func kalabalik_baslat() -> void:
 	if not _kalabalik.playing:
 		_kalabalik.play()
 
 func _process(delta: float) -> void:
+	# menüde önde, maçta tribünün altında
+	if muzik_acik and acik:
+		if not _muzik.playing:
+			_muzik.play()
+		_muzik.volume_db = move_toward(_muzik.volume_db, -20.0 if macta else -12.0, delta * (60.0 if _muzik.volume_db < -24.0 else 6.0))
+	elif _muzik.playing:
+		_muzik.stop()
 	var hedef := kalabalik_hedef if acik else -80.0
 	_kalabalik.volume_db = move_toward(_kalabalik.volume_db, hedef, delta * 20.0)
 	kalabalik_hedef = move_toward(kalabalik_hedef, -14.0, delta * 2.0)

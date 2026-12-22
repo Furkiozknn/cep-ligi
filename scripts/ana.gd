@@ -40,7 +40,7 @@ var pas_balonu: Label3D
 var etiketler := []               # insan oyuncu üstündeki 1P/2P yazısı
 var durum := "menu"               # menu, mac, duraklat, sonuc
 var mod := "demo"                 # demo, cpu, iki_karsi, iki_ayni, antrenman
-var ayar := {"zorluk": 1, "sure": 150.0, "gece": false, "ses": true, "takim": 0}
+var ayar := {"zorluk": 1, "sure": 150.0, "gece": false, "ses": true, "muzik": true, "takim": 0}
 var kayit := {"kolay": [0, 0, 0], "orta": [0, 0, 0], "zor": [0, 0, 0], "iki": [0, 0, 0]}
 var kupa := {"tur": 0, "kazanilan": 0, "en_iyi": 0, "hak": true}   # hak: yarı final/finalde bir kez yeniden oynama   # Cep Kupası: 3 tur, zorluk tur tur artar
 const KUPA_TURLAR := ["Çeyrek final", "Yarı final", "Final"]
@@ -76,6 +76,7 @@ func _ready() -> void:
 	ses = Ses.new()
 	add_child(ses)
 	ses.acik = ayar["ses"]
+	ses.muzik_acik = ayar["muzik"]
 	kamera = Camera3D.new()
 	kamera.fov = 42.0
 	kamera.far = 200.0
@@ -264,8 +265,10 @@ func mac_baslat(yeni_mod: String) -> void:
 	_hiz_olcek = 1.0
 	arayuz.tekrar_isaret.visible = false
 	if mod == "demo":
+		ses.macta = false
 		arayuz.oyun_hud(false)
 	else:
+		ses.macta = true
 		arayuz.oyun_hud(true)
 		arayuz.ipucu.text = _ipucu_metni()
 		ses.kalabalik_baslat()
@@ -701,6 +704,7 @@ func _ayarlar_menu() -> void:
 		["Maç süresi: %d dakika" % int(ayar["sure"] / 60.0) if int(ayar["sure"]) % 60 == 0 else "Maç süresi: %.1f dakika" % (ayar["sure"] / 60.0), "a_sure"],
 		["Saat: " + ("Gece (ışıklar açık)" if ayar["gece"] else "Gündüz"), "a_gece"],
 		["Ses: " + ("Açık" if ayar["ses"] else "Kapalı"), "a_ses"],
+		["Müzik: " + ("Açık" if ayar["muzik"] else "Kapalı"), "a_muzik"],
 		["Geri", "geri"],
 	])
 
@@ -746,6 +750,11 @@ func _menu_secim(ad: String) -> void:
 		"a_ses":
 			ayar["ses"] = not ayar["ses"]
 			ses.acik = ayar["ses"]
+			_kayit_yaz()
+			_ayarlar_menu()
+		"a_muzik":
+			ayar["muzik"] = not ayar["muzik"]
+			ses.muzik_acik = ayar["muzik"]
 			_kayit_yaz()
 			_ayarlar_menu()
 		"devam":
@@ -874,6 +883,8 @@ func _kayit_yukle() -> void:
 			ayar["gece"] = a["gece"]
 		if typeof(a.get("ses")) == TYPE_BOOL:
 			ayar["ses"] = a["ses"]
+		if typeof(a.get("muzik")) == TYPE_BOOL:
+			ayar["muzik"] = a["muzik"]
 		if typeof(a.get("takim")) in [TYPE_INT, TYPE_FLOAT]:
 			ayar["takim"] = clampi(int(a["takim"]), 0, TAKIMLAR.size() - 1)
 	if typeof(d.get("kayit")) == TYPE_DICTIONARY:
