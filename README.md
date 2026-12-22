@@ -62,6 +62,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.3.1`: müzik ve müzik ayarı.
 - `v0.4.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
 - `v0.5.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
+- `v0.5.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
 
 ## Lisans
 

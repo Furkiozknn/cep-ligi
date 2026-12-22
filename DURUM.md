@@ -1,4 +1,4 @@
-# Cep Ligi — durum (22.12.2026, sürüm 0.5.0)
+# Cep Ligi — durum (22.12.2026, sürüm 0.5.1)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve ses efektleri kodla üretilir; müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
