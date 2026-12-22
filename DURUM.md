@@ -1,4 +1,4 @@
-# Cep Ligi — durum (22.12.2026, sürüm 0.6.0)
+# Cep Ligi — durum (22.12.2026, sürüm 0.6.1)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve ses efektleri kodla üretilir; müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
@@ -59,3 +59,6 @@ godot --path "D:\Claude Code\oyunlar\mini-futbol"
 - Üç yeni stadyum: Kar Yaylası (top uzun kayar), Sahil (kumda çabuk durur) ve Çatı Katı (çok seker); sırayla ya da Ayarlar'dan seçerek. Ayrıca telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 - Stadyumlar: `Saha.STADLAR` (görünüm) ve `Mac.ZEMINLER` (top davranışı) aynı sırada. Ayar `stad`: -1 sırayla. Kupa turları `KUPA_STAD`. Ölçüm (`test_stadyumlar`, 8'er bot maçı): 3,6-3,9 gol/maç; dördünde de 57-58 kare/sn. Görüntü: `-- --oto=stad`.
 - Dokunmatikte ayrı metin: çeviri tablosunda `DOKUNMA`. Paylaşma düğmesi tıklanarak denendi.
+
+## v0.6.1 (22.12.2026)
+- Kupa ekranında tarayıcıda boş kutu çıkan işaret düzeltildi; maç sonunda paylaş düğmesi kontrol satırıyla çakışmıyor.

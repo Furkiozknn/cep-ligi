@@ -866,6 +866,7 @@ func _mac_sonu() -> void:
 			alt = "%s: %s kazandı · kupa baştan başlar" % [KUPA_TURLAR[tur], arayuz.takim_adlari[1]]
 			dugmeler = [["Kupaya Baştan Başla", "kupa"], ["Ana Menü", "menu"]]
 	_kayit_yaz()
+	arayuz.ipucu.visible = false   # paylaş düğmesi aynı yerde
 	var top_sure: float = maxf(ist["topa_sahip"][0] + ist["topa_sahip"][1], 0.01)
 	var satirlar := [
 		["%d – %d" % [s[0], s[1]], ""],
@@ -895,7 +896,7 @@ func _kupa_menu() -> void:
 	var tur: int = kupa["tur"]
 	var satirlar := []
 	for i in 3:
-		var isaret := "✓" if i < tur else ("▶" if i == tur else "·")
+		var isaret := "+" if i < tur else ("»" if i == tur else "·")   # web yazı tipinde ✓ ve ▶ yok
 		satirlar.append(["%s  %s  ·  %s  (%s)" % [isaret, KUPA_TURLAR[i], TAKIMLAR[_kupa_rakip(i)]["ad"], ["kolay", "orta", "zor"][i]], ""])
 	satirlar.append([KUPA_HIKAYE[tur] + ("" if kupa["hak"] else "  (yeniden oynama hakkı kullanıldı)"), ""])
 	satirlar.append(["Maça Çık: " + KUPA_TURLAR[tur], "kupa_bas"])

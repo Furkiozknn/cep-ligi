@@ -87,7 +87,7 @@ func _ready() -> void:
 		kutu.add_child(pb)
 		kutu.visible = false
 		guc_cubuk.append([kutu, pb, dolu])
-	tekrar_isaret = _etiket("●  TEKRAR", 26, Color(1, 0.3, 0.3))
+	tekrar_isaret = _etiket("•  TEKRAR", 26, Color(1, 0.3, 0.3))
 	tekrar_isaret.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	tekrar_isaret.position = Vector2(28, 24)
 	tekrar_isaret.size = Vector2(220, 34)
