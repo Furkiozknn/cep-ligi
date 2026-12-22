@@ -101,6 +101,7 @@ func _ready() -> void:
 	ortak.adres = "https://furkiozknn.github.io/cep-ligi/"
 	ortak.menude = func() -> bool: return durum in ["menu", "duraklat"]
 	ortak.paylas = _paylas_metni
+	ortak.kalite = func(k: int) -> void: get_viewport().msaa_3d = Viewport.MSAA_2X if k == 0 else Viewport.MSAA_DISABLED
 	add_child(ortak)
 	_top_kur()
 	pas_balonu = Label3D.new()

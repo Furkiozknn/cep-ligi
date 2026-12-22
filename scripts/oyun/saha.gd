@@ -178,6 +178,7 @@ func kur() -> void:
 	env.sky = gok
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # mat boyada görünmüyordu, her piksele yük bindiriyordu
 	cevre.environment = env
 	add_child(cevre)
 	stad_ayarla(0)

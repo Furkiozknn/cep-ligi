@@ -65,6 +65,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.5.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
 - `v0.6.0`: üç yeni stadyum: Kar Yaylası (top uzun kayar), Sahil (kumda çabuk durur) ve Çatı Katı (çok seker); sırayla ya da Ayarlar'dan seçerek. Ayrıca telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 - `v0.6.1`: kupa ekranında tarayıcıda boş kutu çıkan işaret düzeltildi; maç sonunda paylaş düğmesi kontrol satırıyla çakışmıyor.
+- `v0.6.2`: tablette akıcılık: oyuncular tek ağda birleşti, görünmeyen gökyüzü yansıması kapatıldı. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.
 
 ## Lisans
 

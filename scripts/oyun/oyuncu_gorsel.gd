@@ -4,6 +4,8 @@ extends Node3D
 
 const Saha = preload("res://scripts/oyun/saha.gd")
 
+const OYUNCU = preload("res://shaders/oyuncu.gdshader")
+
 var beden: Node3D           # kayma/atlayışta eğilen kısım
 var bacak := []             # [sol, sağ] kalça eklemleri
 var kol := []
@@ -31,56 +33,94 @@ static func _kapsul(r: float, h: float) -> CapsuleMesh:
 	c.rings = 3
 	return c
 
+## Aynı eklemdeki parçaları tek ağa toplar. parcalar: [[Mesh, [renk, kenar, vurgu], Transform3D], ...]
+static func _birlestir(parcalar: Array) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var u := PackedVector2Array()
+	var ix := PackedInt32Array()
+	for pr: Array in parcalar:
+		var d: Array = (pr[0] as PrimitiveMesh).get_mesh_arrays()
+		var tr3: Transform3D = pr[2]
+		var nb := tr3.basis.inverse().transposed()
+		var bas := v.size()
+		for k in d[Mesh.ARRAY_VERTEX].size():
+			v.append(tr3 * (d[Mesh.ARRAY_VERTEX][k] as Vector3))
+			n.append((nb * (d[Mesh.ARRAY_NORMAL][k] as Vector3)).normalized())
+			c.append(pr[1][0])
+			u.append(Vector2(pr[1][1], pr[1][2]))
+		for k: int in d[Mesh.ARRAY_INDEX]:
+			ix.append(bas + k)
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_COLOR] = c
+	a[Mesh.ARRAY_TEX_UV] = u
+	a[Mesh.ARRAY_INDEX] = ix
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
 ## renkler: {"forma", "sort", "corap", "deri", "sac"}
 func kur(renkler: Dictionary, golge_mesh: Mesh, golge_mat: Material) -> void:
-	forma_mat = Saha.toon(renkler["forma"], 0.35, true)
-	var sort_mat := Saha.toon(renkler["sort"], 0.35, true)
-	var corap_mat := Saha.toon(renkler["corap"], 0.35, true)
-	var deri_mat := Saha.toon(renkler["deri"], 0.25, true)
-	var sac_mat := Saha.toon(renkler["sac"], 0.15, true)
-	var ayakkabi := Saha.toon(Color(0.12, 0.12, 0.14), 0.2, true)
+	forma_mat = ShaderMaterial.new()
+	forma_mat.shader = OYUNCU
+	forma_mat.set_shader_parameter("golge_renk", Saha.P.TOON_GOLGE)
+	forma_mat.next_pass = Saha.kontur_mat()
+	var forma := [renkler["forma"], 0.35, 1.0]          # [renk, kenar parlaması, seçim vurgusu]
+	var sort_r := [renkler["sort"], 0.35, 0.0]
+	var corap := [renkler["corap"], 0.35, 0.0]
+	var deri := [renkler["deri"], 0.25, 0.0]
+	var sac_r := [renkler["sac"], 0.15, 0.0]
+	var ayakkabi := [Color(0.12, 0.12, 0.14), 0.2, 0.0]
 	golge = _parca(golge_mesh, golge_mat, Vector3(0, 0.02, 0), self)
 	golge.scale = Vector3(1.2, 1, 1.2)
 	beden = Node3D.new()
 	add_child(beden)
 	# gövde, şort
-	var govde := _parca(_kapsul(0.21, 0.66), forma_mat, Vector3(0, 1.17, 0), beden)
-	govde.scale = Vector3(0.8, 1.0, 1.15)
-	var sort := _parca(_kapsul(0.2, 0.42), sort_mat, Vector3(0, 0.86, 0), beden)
-	sort.scale = Vector3(0.85, 0.7, 1.15)
+	var p := [
+		[_kapsul(0.21, 0.66), forma, Transform3D(Basis.from_scale(Vector3(0.8, 1.0, 1.15)), Vector3(0, 1.17, 0))],
+		[_kapsul(0.2, 0.42), sort_r, Transform3D(Basis.from_scale(Vector3(0.85, 0.7, 1.15)), Vector3(0, 0.86, 0))],
+	]
 	# kafa ve saç
 	var kafa_m := SphereMesh.new()
 	kafa_m.radius = 0.15
 	kafa_m.height = 0.3
 	kafa_m.radial_segments = 12
 	kafa_m.rings = 6
-	_parca(kafa_m, deri_mat, Vector3(0.0, 1.63, 0), beden)
+	p.append([kafa_m, deri, Transform3D(Basis(), Vector3(0, 1.63, 0))])
 	var sac_m := SphereMesh.new()
 	sac_m.radius = 0.158
 	sac_m.height = 0.2
 	sac_m.is_hemisphere = true
 	sac_m.radial_segments = 12
 	sac_m.rings = 4
-	var sac := _parca(sac_m, sac_mat, Vector3(-0.015, 1.66, 0), beden)
-	sac.rotation.z = 0.25
+	p.append([sac_m, sac_r, Transform3D(Basis(Vector3.BACK, 0.25), Vector3(-0.015, 1.66, 0))])
+	_parca(_birlestir(p), forma_mat, Vector3.ZERO, beden)
 	# bacaklar
 	for sz in [-1.0, 1.0]:
 		var ek := Node3D.new()
 		ek.position = Vector3(0, 0.82, sz * 0.105)
 		beden.add_child(ek)
-		_parca(_kapsul(0.075, 0.46), deri_mat, Vector3(0, -0.2, 0), ek)
-		_parca(_kapsul(0.07, 0.4), corap_mat, Vector3(0, -0.56, 0), ek)
 		var ayak := BoxMesh.new()
 		ayak.size = Vector3(0.24, 0.08, 0.11)
-		_parca(ayak, ayakkabi, Vector3(0.05, -0.78, 0), ek)
+		_parca(_birlestir([
+			[_kapsul(0.075, 0.46), deri, Transform3D(Basis(), Vector3(0, -0.2, 0))],
+			[_kapsul(0.07, 0.4), corap, Transform3D(Basis(), Vector3(0, -0.56, 0))],
+			[ayak, ayakkabi, Transform3D(Basis(), Vector3(0.05, -0.78, 0))],
+		]), forma_mat, Vector3.ZERO, ek)
 		bacak.append(ek)
 	# kollar
 	for sz in [-1.0, 1.0]:
 		var ek := Node3D.new()
 		ek.position = Vector3(0, 1.4, sz * 0.27)
 		beden.add_child(ek)
-		_parca(_kapsul(0.07, 0.24), forma_mat, Vector3(0, -0.09, 0), ek)
-		_parca(_kapsul(0.055, 0.42), deri_mat, Vector3(0, -0.32, 0), ek)
+		_parca(_birlestir([
+			[_kapsul(0.07, 0.24), forma, Transform3D(Basis(), Vector3(0, -0.09, 0))],
+			[_kapsul(0.055, 0.42), deri, Transform3D(Basis(), Vector3(0, -0.32, 0))],
+		]), forma_mat, Vector3.ZERO, ek)
 		if renkler.get("eldiven", null) != null:
 			var e := SphereMesh.new()
 			e.radius = 0.075
