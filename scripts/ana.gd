@@ -551,11 +551,12 @@ func _adim() -> void:
 				k = oto_girdi[i]
 			else:
 				k = g.komut(mac, Mac.DT)
+			# Yardımdan önce bakılır: _pas_karsila oyuncuyu kendiliğinden koşturur, o oynamak sayılmaz.
+			_oynadi = _oynadi or k.hareket.length() > 0.1 or k.pas or k.sut_guc > 0.0
 			_pas_karsila(insan_takim[i], g.oyuncu, k)
 			if k.degistir:
 				_degistir(i)
 				k = Mac.Komut.new()
-			_oynadi = _oynadi or k.hareket.length() > 0.1 or k.pas or k.sut_guc > 0.0
 			komutlar[g.oyuncu] = k
 			insan_no[insan_takim[i]].append(g.oyuncu)
 	for t in 2:

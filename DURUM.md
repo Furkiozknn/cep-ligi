@@ -1,4 +1,4 @@
-# Cep Ligi — durum (23.12.2026, sürüm 0.10.1)
+# Cep Ligi — durum (23.12.2026, sürüm 0.10.2)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görseller kodla üretilir; maç sesleri gerçek kayıt (`ses/`, 0.9.0); müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
@@ -103,3 +103,6 @@ godot --path .
 - Paket adı `io.github.furkiozknn.cepligi`. Uygulamada iki kişilik seçenekler ve Çıkış yok.
 - Telefon düzeltmeleri (altı oyunda ortak): geri ve ses tuşları klavye sayılmaz (`klavye()`; yoksa ekran düğmeleri kalkıyordu), kaynaklar penceresini açan dokunuş onu kapatmaz.
 - Galaxy Tab A7: maçta 51-52 kare/sn (menü 45); "Hafif" görüntü kazandırmıyor, sınır çizim çağrıları. İlk açılış kurulumdan sonra bir kez uzun sürer, sonrakiler 2-4 sn.
+
+## v0.10.2 (23.12.2026): oynanmayan maç
+- v0.10.1'deki düzeltme eksikti: `_oynadi`, `_pas_karsila` komuta hareket yazdıktan sonra bakıyordu. Takım arkadaşının pasına kendiliğinden koşan oyuncu "oynadı" sayılıyor, tuşsuz maç yine 2 jeton veriyordu. Denetim yardımdan önceye alındı.
