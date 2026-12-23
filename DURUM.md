@@ -106,3 +106,9 @@ godot --path .
 
 ## v0.10.2 (23.12.2026): oynanmayan maç
 - v0.10.1'deki düzeltme eksikti: `_oynadi`, `_pas_karsila` komuta hareket yazdıktan sonra bakıyordu. Takım arkadaşının pasına kendiliğinden koşan oyuncu "oynadı" sayılıyor, tuşsuz maç yine 2 jeton veriyordu. Denetim yardımdan önceye alındı.
+
+## v0.10.3 (23.12.2026): karakter testinin önerileri
+- `ayar["zorluk"]` varsayılanı 0 (Kolay); kayıtlı oyuncunun seçimi değişmez.
+- Yenilgide `_hedef()`: seviyesi açılmış ürünlerden jetonu en yakın olanı yazar. "Kolay'da Dene" / "Orta'da Dene" (`kolaylas`) zorluğu bir kademe indirip yeni maç açar; kupada ve Kolay'da çıkmaz.
+- Ana menü paneli 16 piksel daraldı: sağ üstteki dil düğmesi panele değiyordu.
+- Ortak `market.gd`: alınmış üründe sıradaki kademe seviyeye takılıysa kart sönmez, düğme "Alındı" yazar.

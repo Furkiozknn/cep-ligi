@@ -74,6 +74,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.10.0`: market açıldı: 20 ürün, seviye kilidi ve alım sınırı var, maçlardan kazanılan jetonla alınır. Ürünler Standart, Nadir, Altın ve Efsane; Efsane parayla alınmaz, başarıyla açılır. Kor fitili, mıknatıs tabanlık, vole defteri, karpuz ve disko top, konfeti, kıvılcım fıskiyesi, taç ve altın forma bu oyuna özel. Eski maçların seviyene sayılır. Tarayıcıda kayıt artık sayfa kapanınca silinmiyor.
 - `v0.10.1`: ilk yenilgide maçın iki kez sayılması düzeltildi. Hiç tuşa basılmadan biten maç jeton vermez. Android uygulaması hazırlandı.
 - `v0.10.2`: hiç oynanmayan maç artık gerçekten jeton vermez; v0.10.1'de oyuncunun pasa kendiliğinden koşması oynamak sayılıyordu.
+- `v0.10.3`: yeni oyuncu Kolay zorlukta başlar (Ayarlar'dan değişir). Yenilgi ekranı sıradaki ürüne kaç jeton kaldığını yazar ve bir kademe kolayda maç önerir. Alınmış ürün, sıradaki kademesi kapalı diye "Kilitli" görünmez.
 
 ## Lisans
 

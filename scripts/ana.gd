@@ -50,7 +50,7 @@ var market: CanvasLayer            # menüde ve maç sonunda jetonla alışveri�
 var sahneler
 var sahnesiz := false              # otomatik tur ve profil koşarken ara sahne açılmaz
 var mod := "demo"                 # demo, cpu, iki_karsi, iki_ayni, antrenman
-var ayar := {"zorluk": 1, "sure": 150.0, "gece": false, "ses": true, "muzik": true, "takim": 0, "stad": -1}   # stad -1: her maç sıradaki stadyum
+var ayar := {"zorluk": 0, "sure": 150.0, "gece": false, "ses": true, "muzik": true, "takim": 0, "stad": -1}   # yeni oyuncu Kolay'da başlar; stad -1: her maç sıradaki stadyum
 var _stad_sira := 0
 var _depo := {}                    # market: para, puan, al, sec, gor
 var _gorunus := []                 # vitrin maçının kurulduğu görünüş ürünleri
@@ -969,6 +969,12 @@ func _menu_secim(ad: String) -> void:
 			_ayarlar_menu()
 		"devam":
 			_devam()
+		"kolaylas":           # yenilgi ekranından bir kademe kolayda yeni maç
+			ayar["zorluk"] = maxi(0, int(ayar["zorluk"]) - 1)
+			_kayit_yaz()
+			arayuz.menu_gizle()
+			mac_baslat(mod)
+			durum = "mac"
 		"yeniden", "rovans":
 			arayuz.menu_gizle()
 			mac_baslat(mod, ad == "yeniden")
@@ -1055,6 +1061,10 @@ func _mac_sonu() -> void:
 	var acilan: Array = (_efsaneler().filter(func(a: String) -> bool: return a not in eski_efsane) + market.acilanlar(eski_puan, market.puan.call())).slice(0, 3).map(func(a: String) -> String: return tr(a))
 	if not acilan.is_empty():
 		satirlar.append(["Markette açıldı: %s" % ", ".join(acilan), ""])
+	if sonuc == 2 and mod != "iki_karsi":
+		satirlar.append([_hedef(), ""])
+		if mod != "kupa" and rakip_z > 0:
+			dugmeler.insert(1, [["Kolay'da Dene", "Orta'da Dene"][rakip_z - 1], "kolaylas"])
 	dugmeler.insert(dugmeler.size() - 1, ["Market", "market"])
 	satirlar.append_array(dugmeler)
 	var t := create_tween()
@@ -1073,6 +1083,20 @@ func _mac_sonu() -> void:
 			sahneler.yenilgi(goster)
 		else:
 			goster.call())
+
+## Yenilgi ekranındaki sıradaki hedef: seviyesi açılmış ürünlerden jetonu en yakın olanı.
+func _hedef() -> String:
+	var ad := ""
+	var eksik := 0
+	for u: Dictionary in market.urunler:
+		var e: String = market.engel(u)
+		if e == "":
+			return "Markette jetonun yetiyor: %s" % tr(u["ad"])
+		var n: int = market.fiyat(u) - market.para()
+		if e == "para" and (ad == "" or n < eksik):
+			ad = u["ad"]
+			eksik = n
+	return "Sıradaki hedef: %s, %d jeton kaldı" % [tr(ad), eksik] if ad != "" else "Seviye atla, markette yeni ürün açılsın"
 
 # ---------------- Cep Kupası ----------------
 

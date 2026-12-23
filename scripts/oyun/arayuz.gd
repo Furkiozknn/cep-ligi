@@ -260,7 +260,7 @@ func _menu_kur() -> void:
 	v.add_child(_menu_baslik)
 	_menu_alt = _etiket("kafesli sahada 4'e 4", 18, P.SOLUK)
 	_menu_alt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_menu_alt.custom_minimum_size = Vector2(440, 0)
+	_menu_alt.custom_minimum_size = Vector2(424, 0)
 	v.add_child(_menu_alt)
 	_menu_kutu = VBoxContainer.new()
 	_menu_kutu.add_theme_constant_override("separation", 6)
@@ -269,7 +269,7 @@ func _menu_kur() -> void:
 func _dugme(metin: String, ad: String) -> Button:
 	var b := Button.new()
 	b.text = metin
-	b.custom_minimum_size = Vector2(440, 44)
+	b.custom_minimum_size = Vector2(424, 44)
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_font_size_override("font_size", 21)
 	for durum in ["normal", "hover", "pressed", "focus"]:
@@ -301,7 +301,7 @@ func menu_goster(baslik: String, alt: String, secenekler: Array) -> void:
 			var e := _etiket(s[0], 17, P.SOLUK)
 			e.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			e.custom_minimum_size = Vector2(440, 0)
+			e.custom_minimum_size = Vector2(424, 0)
 			_menu_kutu.add_child(e)
 			continue
 		var b := _dugme(s[0], s[1])
