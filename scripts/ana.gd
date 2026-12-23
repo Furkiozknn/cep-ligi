@@ -77,6 +77,7 @@ var _kam_sarsinti := 0.0
 var _oto_secim_sayac := 0.0
 var _antrenman := {"sut": 0, "gol": 0}
 var _menu_ekran := "ana"
+var _oynadi := false            # hiç tuşa basılmayan maç jeton getirmez
 var oto_girdi := {}               # otomasyon: girdi no -> Komut (gerçek tuş yerine)
 var oto_beyin: Callable           # otomasyon: (girdi no, oyuncu no) -> Komut, her adımda çağrılır
 var _rng := RandomNumberGenerator.new()
@@ -115,6 +116,10 @@ func _ready() -> void:
 		"Work With Sounds (Torsten Nilsson, Konrad Gutkowski) · Wikimedia Commons · CC BY 4.0",
 		"Ci · 400 Sounds Pack · ci.itch.io · CC0", "Anthousai · Freesound · CC0"]
 	ortak.menude = func() -> bool: return durum in ["menu", "duraklat"] and not market.acik
+	ortak.ana_menude = func() -> bool: return durum == "menu" and _menu_ekran == "ana" and not market.acik
+	ortak.ara_ver = func() -> void:
+		if durum == "mac":
+			_duraklat()
 	ortak.paylas = _paylas_metni
 	ortak.kalite = func(k: int) -> void: get_viewport().msaa_3d = Viewport.MSAA_2X if k == 0 else Viewport.MSAA_DISABLED
 	add_child(ortak)
@@ -231,6 +236,7 @@ func _golge_mesh() -> Mesh:
 ## ayni: yarıda kesilen maç baştan başlıyor; harcanmış ürünler geri istenmez.
 func mac_baslat(yeni_mod: String, ayni := false) -> void:
 	mod = yeni_mod
+	_oynadi = false
 	for g in gorseller:
 		g.queue_free()
 	gorseller.clear()
@@ -549,6 +555,7 @@ func _adim() -> void:
 			if k.degistir:
 				_degistir(i)
 				k = Mac.Komut.new()
+			_oynadi = _oynadi or k.hareket.length() > 0.1 or k.pas or k.sut_guc > 0.0
 			komutlar[g.oyuncu] = k
 			insan_no[insan_takim[i]].append(g.oyuncu)
 	for t in 2:
@@ -848,7 +855,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_duraklat()
 		elif durum == "duraklat":
 			_devam()
-		elif durum == "menu" and _menu_ekran != "ana":
+		elif (durum == "menu" and _menu_ekran != "ana") or (durum == "sonuc" and arayuz.menu.visible):
 			_ana_menu()
 		get_viewport().set_input_as_handled()
 
@@ -870,7 +877,9 @@ func _ana_menu() -> void:
 		["Kontroller", "kontroller"],
 		["Hikâye", "hikaye"],
 	]
-	if not OS.has_feature("web"):  # tarayıcıda sekme oyunun içinden kapatılamaz
+	if OS.has_feature("android"):  # iki kişi klavye ister; çıkış geri tuşunda
+		secenekler = secenekler.filter(func(x: Array) -> bool: return not str(x[1]).begins_with("iki_"))
+	elif not OS.has_feature("web"):  # tarayıcıda sekme oyunun içinden kapatılamaz
 		secenekler.append(["Çıkış", "cikis"])
 	arayuz.menu_goster("CEP LİGİ", "kafesli sahada 4'e 4 · %s zorlukta %d galibiyet, %d beraberlik, %d mağlubiyet" % [z, k[0], k[1], k[2]], secenekler)
 
@@ -1029,7 +1038,7 @@ func _mac_sonu() -> void:
 			alt = "%s: %s kazandı · kupa baştan başlar" % [KUPA_TURLAR[tur], arayuz.takim_adlari[1]]
 			dugmeler = [["Kupaya Baştan Başla", "kupa"], ["Ana Menü", "menu"]]
 	var eski_puan: int = market.puan.call()
-	var kazanc := Urunler.kazanc(mod, sonuc, rakip_z, s[0] - (1 if "avans" in _maclik else 0), kupa_alindi)
+	var kazanc := Urunler.kazanc(mod, sonuc, rakip_z, s[0] - (1 if "avans" in _maclik else 0), kupa_alindi) if _oynadi else [0, 0]
 	market.para_ekle(kazanc[0])
 	_depo["puan"] = eski_puan + int(kazanc[1])
 	_kayit_yaz()
@@ -1052,6 +1061,7 @@ func _mac_sonu() -> void:
 	t.tween_callback(func():
 		var goster := func() -> void:
 			durum = "sonuc"
+			mac.durum = "bitti"   # ara sahne maçı "oyun"a çevirir; maç ikinci kez bitmesin
 			arayuz.menu_goster(baslik, alt, satirlar)
 		var tek := mod in ["cpu", "kupa"] and not sahnesiz
 		if tek and baslik == "KUPA SENİN!":

@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Cep Ligi"
-config/version="0.10.0"
+config/version="0.10.1"
 config/description="Kafesli sahada 4'e 4 arcade futbol"
 run/main_scene="res://ana.tscn"
 config/use_custom_user_dir=true

@@ -1,4 +1,4 @@
-# Cep Ligi — durum (23.12.2026, sürüm 0.10.0)
+# Cep Ligi — durum (23.12.2026, sürüm 0.10.1)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görseller kodla üretilir; maç sesleri gerçek kayıt (`ses/`, 0.9.0); müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
@@ -96,3 +96,10 @@ godot --path .
 - Deneme: `-- --oto=market` (`--dil=en` ile de). `--oto` denemeleri artık `user://oto.json`'a yazar, oyuncunun kaydına dokunmaz.
 - **Kademe:** ürünün `kd` alanı (yok: Standart, `n` Nadir, `a` Altın, `e` Efsane). Efsane parayla alınmaz, `Urunler.basari()` doğruysa parasız açılır: disko topu zor rakibi yenince, kupa tacı Cep Kupası'nı kazanınca.
 - Denge (bot orta, 24'er maç, galibiyet-yenilgi): ürünsüz ortaya karşı 11-13, zora karşı 1-23; birkaç ürünle 16-8 ve 5-19; bütün kalıcılar, limonata ve pudrayla 22-2 ve 14-10. Zor rakip her şey alınınca da yeniyor.
+
+## v0.10.1 (23.12.2026): maç sayımı düzeltmesi ve Android
+- Karakter testinin iki bulgusu düzeltildi: ilk yenilgi ara sahnesi maçı "oyun" durumunda bırakıyor, maç yeniden bitip ikinci kez yazılıyordu; hiç oynanmayan maç 2 jeton veriyordu (`_oynadi`).
+- Android: `ortak.gd` geri tuşu (ana menüde çıkar, başka yerde Esc), arkaya atılınca duraklatma, paylaşma menüsü, "Görüntü" ayarı, gizlilik metni. Paket betiği `D:\Claude Code\android\godot-yap.py` (`--dene` hızlı deneme APK'sı); izin yok, satış kodu yok. Kullanılmayan dosya bulunmadı.
+- Paket adı `io.github.furkiozknn.cepligi`. Uygulamada iki kişilik seçenekler ve Çıkış yok.
+- Telefon düzeltmeleri (altı oyunda ortak): geri ve ses tuşları klavye sayılmaz (`klavye()`; yoksa ekran düğmeleri kalkıyordu), kaynaklar penceresini açan dokunuş onu kapatmaz.
+- Galaxy Tab A7: maçta 51-52 kare/sn (menü 45); "Hafif" görüntü kazandırmıyor, sınır çizim çağrıları. İlk açılış kurulumdan sonra bir kez uzun sürer, sonrakiler 2-4 sn.
