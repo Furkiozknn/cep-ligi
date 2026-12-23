@@ -28,7 +28,7 @@ Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve s
 ## Çalıştırma
 
 ```powershell
-godot --path "D:\Claude Code\oyunlar\mini-futbol"
+godot --path .
 ```
 
 - Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd` (45/45 geçiyor; `-- test_maclar` gibi adla bölünebilir)
