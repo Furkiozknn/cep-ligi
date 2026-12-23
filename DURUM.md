@@ -1,4 +1,4 @@
-# Cep Ligi — durum (23.12.2026, sürüm 0.9.0)
+# Cep Ligi — durum (23.12.2026, sürüm 0.10.0)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görseller kodla üretilir; maç sesleri gerçek kayıt (`ses/`, 0.9.0); müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
@@ -84,3 +84,15 @@ godot --path .
 
 ## v0.8.0 (23.12.2026)
 - Kısa ara sahneler: mahalle sahasından kupaya giriş, final öncesi ve kupanın iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+
+## v0.10.0 (23.12.2026): market
+
+- Menüde ve maç sonunda **Market** (`scripts/oyun/market.gd` ortak bileşen; ürünler, eşikler, kazanç ve resimler `scripts/oyun/urunler.gd`). Kayıt `kayit.json` içinde `market` = para, puan, al, sec, gor.
+- **Para: jeton.** Galibiyet 6/9/13 (rakibin zorluğu), beraberlik 3/4/6, yenilgi 2, gol başına 1 (en çok 5), kupayı almak +15, karşılıklı iki kişilik maç 3.
+- **Seviye puanı:** galibiyet 20/25/30, beraberlik 10, yenilgi 6, gol 2, kupa 50. Eski kayıttaki maçlar ve kupalar ilk açılışta puana çevrilir.
+- Güçler `Mac.takviye[0]` ile işler: yalnız bilgisayara karşı, kupa, aynı takımda iki kişi ve antrenmanda. Karşılıklı maçta boş kalır; top, kutlama ve giysi yalnız görünüştür.
+- Limonata, pudra ve avans maç başında birer tane harcanır (`market.kullan(id, 1)`); duraklatıp yeniden başlatınca geri istenmez. Uzatma levhası ve ek tur bileti yalnız işe yaradığında harcanır.
+- Web'de `use_custom_user_dir.web=false`: tarayıcıda kayıt sayfa yenilenince siliniyordu.
+- Deneme: `-- --oto=market` (`--dil=en` ile de). `--oto` denemeleri artık `user://oto.json`'a yazar, oyuncunun kaydına dokunmaz.
+- **Kademe:** ürünün `kd` alanı (yok: Standart, `n` Nadir, `a` Altın, `e` Efsane). Efsane parayla alınmaz, `Urunler.basari()` doğruysa parasız açılır: disko topu zor rakibi yenince, kupa tacı Cep Kupası'nı kazanınca.
+- Denge (bot orta, 24'er maç, galibiyet-yenilgi): ürünsüz ortaya karşı 11-13, zora karşı 1-23; birkaç ürünle 16-8 ve 5-19; bütün kalıcılar, limonata ve pudrayla 22-2 ve 14-10. Zor rakip her şey alınınca da yeniyor.

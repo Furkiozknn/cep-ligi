@@ -14,7 +14,7 @@ func _process(_d: float) -> bool:
 		return true
 	_bitti = true
 	var secili := OS.get_cmdline_user_args()
-	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_zincir", "test_stadyumlar", "test_maclar", "test_zor_kolay"]:
+	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_zincir", "test_takviye", "test_market", "test_stadyumlar", "test_maclar", "test_zor_kolay"]:
 		if not secili.is_empty() and not f in secili:
 			continue
 		print("# ", f)
@@ -321,8 +321,91 @@ func test_zincir() -> void:
 				ne = ol["tur"]
 	bekle(ne == "celme", "kaleci kor şutu tutamaz, çeler", ne)
 
-func _yz_mac(tohum: int, z0: int, z1: int, sn: float, stad: int = 0) -> Dictionary:
+## Market ürünlerinin maça etkisi; takviyesiz maç eskisiyle aynı kalır.
+func test_takviye() -> void:
+	var yol := []
+	for g: Dictionary in [{}, {"kos": 1.11}]:
+		var m := _bos_mac()
+		m.takviye[0] = g
+		var k := Mac.Komut.new()
+		k.hareket = Vector2.RIGHT
+		k.kos = true
+		m.oyuncular[1].konum = Vector2(-15, 5)
+		for i in 120:
+			m.adim({1: k})
+		yol.append(m.oyuncular[1].konum.x + 15.0)
+	bekle(yol[1] > yol[0] * 1.08 and yol[1] < yol[0] * 1.14, "krampon ve limonata koşuyu hızlandırır", str(yol))
+	var hiz := []
+	for g: Dictionary in [{}, {"sut": 1.12}]:
+		var m := _zincir_mac()
+		m.takviye[0] = g
+		m.sut(m.oyuncular[1], 0.6, Vector2.ZERO)
+		hiz.append(Vector2(m.top.hiz.x, m.top.hiz.z).length())
+	bekle(absf(hiz[1] / hiz[0] - 1.12) < 0.01, "şut idmanı şutu sertleştirir", str(hiz))
+	var f := _zincir_mac()
+	f.takviye[0] = {"fitil": true, "mangal": true}
+	_pas_ver(f, 2)
+	bekle(f.zincir == 2, "kor fitili ilk pasta iki kademe ısıtır", str(f.zincir))
+	_pas_ver(f, 3)
+	bekle(f.zincir == Mac.ZINCIR_KOR, "iki pas topu kor yapar", str(f.zincir))
+	_kos(f, Mac.ZINCIR_SURE + 0.5)
+	bekle(f.zincir == Mac.ZINCIR_KOR, "mangal kömürü zinciri sıcak tutar", str(f.zincir))
+	# uzatma levhası: geride biten maça bir kez 30 saniye
+	var u := _bos_mac()
+	u.takviye[0] = {"uzatma": 30.0}
+	u.sure_sinir = 1.0
+	u.skor = [0, 1]
+	_kos(u, 2.0)
+	bekle(u.durum == "oyun" and u.sure_sinir == 31.0 and not u.takviye[0].has("uzatma"), "gerideyken süre uzar", u.durum)
+	_kos(u, 32.0)
+	bekle(u.durum == "bitti", "uzatma bir kez işler", u.durum)
+	var o := _bos_mac()
+	o.takviye[0] = {"uzatma": 30.0}
+	o.sure_sinir = 1.0
+	o.skor = [1, 0]
+	_kos(o, 2.0)
+	bekle(o.durum == "bitti" and o.takviye[0].has("uzatma"), "öndeyken levha harcanmaz", o.durum)
+
+func test_market() -> void:
+	var U = load("res://scripts/oyun/urunler.gd")
+	var m = load("res://scripts/oyun/market.gd").new()
+	m.urunler = U.LISTE
+	m.esikler = U.ESIK
+	m.depo = {"para": 30, "puan": 0}
+	m.puan = func() -> int: return int(m.depo["puan"])
+	var gor := {}
+	for u: Dictionary in U.LISTE:
+		gor[u["id"]] = true
+		var s: Array = u["sev"] if u["sev"] is Array else [u["sev"]]
+		bekle(s.max() <= U.ESIK.size() + 1 and u["sinir"] >= 1 and (not u["fiyat"] is Array or u["fiyat"].size() == u["sinir"]), "ürün geçerli", u["id"])
+	bekle(gor.size() == U.LISTE.size(), "ürün adları tek")
+	bekle(not m.al("sut") and m.engel(m.urun("sut")) == "sev" and m.para() == 30, "para yetse de seviye kilidi durdurur")
+	bekle(m.al("limonata") and m.al("limonata") and not m.al("limonata") and m.para() == 20, "alım sınırı iki limonata", str(m.para()))
+	bekle(m.kullan("limonata", 1) == 1 and m.adet("limonata") == 1, "maç başına bir limonata harcanır")
+	bekle(m.al("krampon") and not m.al("krampon") and m.engel(m.urun("krampon")) == "sev", "ikinci kademe daha yüksek seviye ister")
+	var g: Dictionary = U.takviye(m.adet, ["limonata"])
+	bekle(absf(g["kos"] - 1.07) < 0.001 and not g.has("fitil") and not g.has("uzatma"), "takviye alınanlardan hesaplanır", str(g))
+	# efsane ürün parayla değil başarıyla açılır
+	var kyt := {"kolay": [0, 0, 0], "orta": [0, 0, 0], "zor": [0, 0, 0], "iki": [0, 0, 0]}
+	var kp := {"kazanilan": 0}
+	m.basari = func(id: String) -> bool: return U.basari(id, kyt, kp)
+	bekle(m.engel(m.urun("disko")) == "kosul" and not m.al("disko") and not m.al("tac"), "efsane ürün parayla alınmaz")
+	kyt["zor"][0] = 1
+	bekle(m.al("disko") and m.secili("top") == "disko" and m.para() == 6 and not m.al("tac"), "zor rakibi yenince disko topu parasız gelir")
+	kp["kazanilan"] = 1
+	bekle(m.al("tac"), "kupayı kazanınca taç gelir")
+	bekle(U.LISTE.all(func(u: Dictionary) -> bool: return m.KD.has(u.get("kd", "")) and (u.get("kd", "") == "e") == u.has("kosul") and u.has("kd") == u.get("ozel", false)), "kademeler geçerli")
+	# kayıt JSON'dan ondalıklı döner
+	m.depo = JSON.parse_string(JSON.stringify(m.depo))
+	bekle(m.adet("krampon") == 1 and m.para() == 6 and m.sev() == 1, "market kaydı geri yüklenir", str(m.depo))
+	bekle(U.kazanc("cpu", 0, 2, 9, false) == [18, 40] and U.kazanc("kupa", 0, 2, 2, true) == [30, 84] and U.kazanc("iki_karsi", 0, 1, 5, false) == [3, 6], "maç kazancı", str(U.kazanc("cpu", 0, 2, 9, false)))
+	bekle(U.eski_puan({"kolay": [1, 0, 0], "orta": [2, 1, 1], "zor": [0, 0, 0], "iki": [1, 0, 0]}, {"kazanilan": 1}) == 192, "eski maçlar seviyeye sayılır")
+	m.free()
+
+## takviye: takım 0'ın market güçleri.
+func _yz_mac(tohum: int, z0: int, z1: int, sn: float, stad: int = 0, takviye: Dictionary = {}) -> Dictionary:
 	var m := Mac.new(tohum)
+	m.takviye[0] = takviye.duplicate()
 	m.zemin = Mac.ZEMINLER[stad]
 	m.sure_sinir = sn
 	var y0 := Yz.new(m, 0, z0, tohum)

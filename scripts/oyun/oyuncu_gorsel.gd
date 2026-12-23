@@ -63,7 +63,33 @@ static func _birlestir(parcalar: Array) -> ArrayMesh:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return m
 
-## renkler: {"forma", "sort", "corap", "deri", "sac"}
+## Başa takılan market ürünleri: saç bandı ve kupa tacı.
+static func _baslik(tur: String) -> Array:
+	var sari := [Saha.P.VURGU, 0.35, 0.0]
+	var c := CylinderMesh.new()
+	c.radial_segments = 12
+	c.rings = 1
+	if tur == "bant":
+		c.top_radius = 0.168
+		c.bottom_radius = 0.168
+		c.height = 0.06
+		return [[c, sari, Transform3D(Basis(Vector3.BACK, 0.12), Vector3(0, 1.68, 0))]]
+	c.top_radius = 0.17
+	c.bottom_radius = 0.145
+	c.height = 0.1
+	var l := [[c, sari, Transform3D(Basis(), Vector3(0, 1.81, 0))]]
+	for i in 6:
+		var u := CylinderMesh.new()
+		u.top_radius = 0.0
+		u.bottom_radius = 0.05
+		u.height = 0.13
+		u.radial_segments = 5
+		u.rings = 1
+		var y := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 6.0)
+		l.append([u, sari, Transform3D(Basis(), Vector3(0, 1.91, 0) + y * 0.135)])
+	return l
+
+## renkler: {"forma", "sort", "corap", "deri", "sac", ["eldiven"], ["bas"]}
 func kur(renkler: Dictionary, golge_mesh: Mesh, golge_mat: Material) -> void:
 	forma_mat = ShaderMaterial.new()
 	forma_mat.shader = OYUNCU
@@ -98,6 +124,8 @@ func kur(renkler: Dictionary, golge_mesh: Mesh, golge_mat: Material) -> void:
 	sac_m.radial_segments = 12
 	sac_m.rings = 4
 	p.append([sac_m, sac_r, Transform3D(Basis(Vector3.BACK, 0.25), Vector3(-0.015, 1.66, 0))])
+	if renkler.get("bas", "") != "":
+		p.append_array(_baslik(renkler["bas"]))
 	_parca(_birlestir(p), forma_mat, Vector3.ZERO, beden)
 	# bacaklar
 	for sz in [-1.0, 1.0]:

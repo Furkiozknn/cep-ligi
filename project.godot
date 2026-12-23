@@ -4,11 +4,12 @@ config_version=5
 [application]
 
 config/name="Cep Ligi"
-config/version="0.9.0"
+config/version="0.10.0"
 config/description="Kafesli sahada 4'e 4 arcade futbol"
 run/main_scene="res://ana.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="CepLigi"
+config/use_custom_user_dir.web=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/max_fps=60
 

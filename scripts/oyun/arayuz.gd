@@ -315,6 +315,14 @@ func menu_goster(baslik: String, alt: String, secenekler: Array) -> void:
 func menu_gizle() -> void:
 	menu.visible = false
 
+## Gizlenen menüyü olduğu gibi geri getirir.
+func menu_ac() -> void:
+	menu.visible = true
+	for c in _menu_kutu.get_children():
+		if c is Button and not c.is_queued_for_deletion():
+			c.grab_focus()
+			return
+
 func kontrol_metni() -> String:
 	var t := "1. OYUNCU:  hareket %s %s %s %s · koş %s · pas %s · şut %s (basılı tut = güçlü) · ara pası %s · aşırt %s\n" % [
 		Girdi.tus_adi(1, "yukari"), Girdi.tus_adi(1, "sol"), Girdi.tus_adi(1, "asagi"), Girdi.tus_adi(1, "sag"),

@@ -63,6 +63,7 @@ func _calis() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(ana.kayit_yolu))
 		ana.kayit = {"kolay": [0, 0, 0], "orta": [0, 0, 0], "zor": [0, 0, 0], "iki": [0, 0, 0]}
 		ana.kupa = {"tur": 0, "kazanilan": 0, "en_iyi": 0, "hak": true}
+		ana._depo.clear()
 		takim_guclu = false
 		ana.ayar = {"zorluk": p["zorluk"], "sure": 90.0, "gece": false, "ses": false, "takim": 0}
 		ana.ses.acik = false

@@ -101,6 +101,7 @@ func _olc(ad: String) -> void:
 	_kare_ms.clear()
 
 func _calis() -> void:
+	ana.kayit_yolu = "user://oto.json"    # denemeler oyuncunun kaydına yazmasın
 	await _bekle(2.5)
 	await _goruntu("01_menu")
 	match senaryo:
@@ -217,6 +218,40 @@ func _calis() -> void:
 				await _bekle(3.0)
 				var n := Engine.get_process_frames() - f0
 				print("OTO: %s kapali: %.1f FPS, islem %.1f ms" % [adim, n * 1000.0 / (Time.get_ticks_msec() - t0), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+		"market":
+			for d: Dictionary in [{"para": 37, "puan": 236, "gor": 3, "al": {"limonata": 2, "krampon": 1, "bant": 1, "karpuz": 1, "konfeti": 1}, "sec": {"bas": "bant", "top": "karpuz", "kutlama": "konfeti"}},
+					{"para": 90, "puan": 1300, "gor": 8, "al": {"pudra": 1, "limonata": 1, "avans": 1, "disko": 1, "tac": 1, "altin": 1, "fiskiye": 1}, "sec": {"bas": "tac", "top": "disko", "forma": "altin", "kutlama": "fiskiye"}}]:
+				ana._depo.clear()
+				ana._depo.merge(d)
+				ana._ana_menu()
+				var no: int = int(d["gor"])
+				for i in 2:
+					ana.market.ac(i)
+					await _bekle(0.5)
+					await _goruntu("market_%d_%d" % [no, i])
+					ana.market.kapat()
+				ana.ayar["stad"] = 0
+				ana.ayar["sure"] = 90.0
+				ana._menu_secim("cpu")
+				await _bekle(0.8)
+				await _goruntu("market_%d_santra" % no)
+				await _bekle(1.5)
+				ana.kamera.fov = 20.0
+				await _goruntu("market_%d_yakin" % no)
+				ana.kamera.fov = 42.0
+				ana.mac.top.sahip = -1
+				ana.mac.top.son_dokunan = 3
+				ana.mac.top.konum = Vector3(19.0, 0.6, 0.5)
+				ana.mac.top.hiz = Vector3(16, 0, 0)
+				await _bekle(0.9)
+				await _goruntu("market_%d_gol" % no)
+				await _bekle(1.6)
+				await _goruntu("market_%d_tekrar" % no)
+				ana._tekrar.clear()
+				ana.mac.durum = "oyun"
+				ana.mac.sure = 89.9
+				await _bekle(3.0)
+				await _goruntu("market_%d_sonuc" % no)
 		"iki":
 			ana._menu_secim("iki_karsi")
 			await _bekle(8.0)

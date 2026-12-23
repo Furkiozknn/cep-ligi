@@ -35,6 +35,7 @@ Top rakipteyken şut tuşu kayarak müdahale, pas tuşu oyuncu değiştirir. Hav
 - Üç zorlukta yapay zekâ, dört takım, gece modu
 - Cep Kupası (kayıtlı), altın gol, gol sonrası ağır çekim tekrar, maç sonu istatistikleri
 - İki kişi karşı karşıya ya da aynı takımda (aynı klavye)
+- Market: maçlardan ve golden gelen jetonla alınan ürünler, dört kademede: Standart, Nadir, Altın ve yalnız başarıyla açılan Efsane; seviye kilidi ve alım sınırı var. Karşılıklı iki kişilik maçta yalnız görünüş ürünleri kalır
 
 ## Çalıştırma
 
@@ -70,6 +71,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.7.1`: tek kişide ok tuşları da koşturur.
 - `v0.8.0`: kısa ara sahneler: mahalle sahasından kupaya giriş, final öncesi ve kupanın iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 - `v0.9.0`: gerçek ses kayıtları: tribün uğultusu ve gol coşkusu, hakem düdüğü (maç sonunda uzun), topa vuruş, file, direk ve kayma.
+- `v0.10.0`: market açıldı: 20 ürün, seviye kilidi ve alım sınırı var, maçlardan kazanılan jetonla alınır. Ürünler Standart, Nadir, Altın ve Efsane; Efsane parayla alınmaz, başarıyla açılır. Kor fitili, mıknatıs tabanlık, vole defteri, karpuz ve disko top, konfeti, kıvılcım fıskiyesi, taç ve altın forma bu oyuna özel. Eski maçların seviyene sayılır. Tarayıcıda kayıt artık sayfa kapanınca silinmiyor.
 
 ## Lisans
 

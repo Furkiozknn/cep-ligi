@@ -9,6 +9,7 @@ const Girdi = preload("res://scripts/oyun/girdi.gd")
 const Ses = preload("res://scripts/oyun/ses.gd")
 const Arayuz = preload("res://scripts/oyun/arayuz.gd")
 const Palet = preload("res://scripts/oyun/palet.gd")
+const Urunler = preload("res://scripts/oyun/urunler.gd")
 const TOP_SHADER = preload("res://shaders/top.gdshader")
 ## Loafbrr, Balls (CC0), bkz. top/KAYNAK.txt. Sıra stadyumlarla aynı: mahalle, kar, sahil, çatı.
 const TOPLAR := [[preload("res://top/futbol.obj"), preload("res://top/futbol.png")], [preload("res://top/futbol.obj"), preload("res://top/futbol.png")],
@@ -45,11 +46,14 @@ var durum := "menu"               # menu, mac, duraklat, sonuc, sahne
 var dokun: CanvasLayer           # telefon tuşları
 var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
 var ara: CanvasLayer               # ara sahne bantları ve yazısı
+var market: CanvasLayer            # menüde ve maç sonunda jetonla alışveriş
 var sahneler
 var sahnesiz := false              # otomatik tur ve profil koşarken ara sahne açılmaz
 var mod := "demo"                 # demo, cpu, iki_karsi, iki_ayni, antrenman
 var ayar := {"zorluk": 1, "sure": 150.0, "gece": false, "ses": true, "muzik": true, "takim": 0, "stad": -1}   # stad -1: her maç sıradaki stadyum
 var _stad_sira := 0
+var _depo := {}                    # market: para, puan, al, sec, gor
+var _gorunus := []                 # vitrin maçının kurulduğu görünüş ürünleri
 const KUPA_STAD := [0, 1, 0]     # turların oynandığı stadyum
 var kayit := {"kolay": [0, 0, 0], "orta": [0, 0, 0], "zor": [0, 0, 0], "iki": [0, 0, 0]}
 var kupa := {"tur": 0, "kazanilan": 0, "en_iyi": 0, "hak": true}   # hak: yarı final/finalde bir kez yeniden oynama   # Cep Kupası: 3 tur, zorluk tur tur artar
@@ -58,6 +62,7 @@ const KUPA_HIKAYE := [
 	"Mahalle sahası, tribünler yarı dolu. Rakip genç ve hızlı ama acemi.",
 	"Rakip disiplinli, kalesini iyi korur. Sabırlı oyna, boşluğu bekle.",
 	"Tribünler tıklım tıklım. Rakip kupanın son sahibi; kazanan kupayı kaldırır."]
+var _maclik := []                 # bu maçta harcanan tek seferlik ürünler
 var _birikim := 0.0
 var _zaman := 0.0
 var _hiz_olcek := 1.0
@@ -109,10 +114,11 @@ func _ready() -> void:
 		"Gregor Quendel · Free Crowd Cheering Sounds · gregor-quendel.itch.io · CC BY 4.0",
 		"Work With Sounds (Torsten Nilsson, Konrad Gutkowski) · Wikimedia Commons · CC BY 4.0",
 		"Ci · 400 Sounds Pack · ci.itch.io · CC0", "Anthousai · Freesound · CC0"]
-	ortak.menude = func() -> bool: return durum in ["menu", "duraklat"]
+	ortak.menude = func() -> bool: return durum in ["menu", "duraklat"] and not market.acik
 	ortak.paylas = _paylas_metni
 	ortak.kalite = func(k: int) -> void: get_viewport().msaa_3d = Viewport.MSAA_2X if k == 0 else Viewport.MSAA_DISABLED
 	add_child(ortak)
+	_market_kur()
 	ara = preload("res://scripts/oyun/ara_sahne.gd").new()
 	add_child(ara)
 	sahneler = preload("res://scripts/oyun/sahneler.gd").new(self)
@@ -161,9 +167,11 @@ func _boyut_degisti() -> void:
 	var b := get_viewport().get_visible_rect().size
 	kamera.fov = 42.0 if b.x / maxf(b.y, 1.0) >= 1.6 else 48.0
 
-## Topun modeli stadyuma göre değişir; fizik aynıdır.
+## Topun modeli stadyuma ve takılı top ürününe göre değişir; fizik aynıdır.
 func _top_sec() -> void:
-	var t: Array = TOPLAR[clampi(saha.stad if saha != null else 0, 0, TOPLAR.size() - 1)]
+	var desen := ["", "karpuz", "disko"].find(market.secili("top"))
+	var t: Array = TOPLAR[clampi(saha.stad if saha != null and desen == 0 else 0, 0, TOPLAR.size() - 1)]
+	(top_mesh.material_override as ShaderMaterial).set_shader_parameter("desen", desen)
 	top_mesh.mesh = t[0]
 	top_mesh.scale = Vector3.ONE * Mac.TOP_R
 	(top_mesh.material_override as ShaderMaterial).set_shader_parameter("doku", t[1])
@@ -220,7 +228,8 @@ func _golge_mesh() -> Mesh:
 
 # ---------------- maç kurulumu ----------------
 
-func mac_baslat(yeni_mod: String) -> void:
+## ayni: yarıda kesilen maç baştan başlıyor; harcanmış ürünler geri istenmez.
+func mac_baslat(yeni_mod: String, ayni := false) -> void:
 	mod = yeni_mod
 	for g in gorseller:
 		g.queue_free()
@@ -238,7 +247,7 @@ func mac_baslat(yeni_mod: String) -> void:
 		_kayit_yaz()
 	if no != saha.stad or mod == "demo":
 		saha.stad_ayarla(no)
-		_top_sec()
+	_top_sec()
 	mac.zemin = Mac.ZEMINLER[no]
 	if mod == "antrenman":
 		mac.antrenman_kur()
@@ -267,6 +276,9 @@ func mac_baslat(yeni_mod: String) -> void:
 		tk = [TAKIMLAR[0], TAKIMLAR[1]]
 	elif mod == "kupa":
 		tk[1] = TAKIMLAR[_kupa_rakip(int(kupa["tur"]))]
+	_takviye_kur(ayni)
+	if market.secili("forma") == "altin":
+		tk[0] = tk[0].merged({"forma": Color("#eab020"), "sort": Color("#1f2b47"), "corap": Color("#eab020"), "kaleci": Color(0.6, 0.3, 0.85)}, true)
 	for t in 2:
 		arayuz.takim_adlari[t] = tk[t]["ad"]
 		arayuz.takim_renk[t] = tk[t]["forma"] if tk[t]["forma"].v > 0.3 else tk[t]["corap"]
@@ -278,6 +290,7 @@ func mac_baslat(yeni_mod: String) -> void:
 		add_child(g)
 		var r := {"deri": deriler[o.no % 4], "sac": saclar[(o.no * 3) % 4]}
 		var takim: Dictionary = tk[o.takim]
+		r["bas"] = market.secili("bas") if o.takim == 0 else ""
 		if o.kaleci:
 			r["forma"] = takim["kaleci"]
 			r["sort"] = Color(0.12, 0.12, 0.14)
@@ -314,8 +327,9 @@ func mac_baslat(yeni_mod: String) -> void:
 		ses.macta = true
 		arayuz.oyun_hud(true)
 		arayuz.ipucu.text = _ipucu_metni()
-		if no > 0:
-			arayuz.olay(Saha.STADLAR[no]["ad"], Saha.STADLAR[no]["not"], Palet.KREM, 1.8)
+		var cantadan := ", ".join(_maclik.map(func(id: String) -> String: return tr(market.urun(id)["ad"])))
+		if no > 0 or cantadan != "":
+			arayuz.olay(Saha.STADLAR[no]["ad"], Saha.STADLAR[no]["not"] if cantadan == "" else "Bu maçta: %s" % cantadan, Palet.KREM, 1.8)
 		ses.kalabalik_baslat()
 	_insanlari_sec(true)
 
@@ -380,6 +394,102 @@ func _degistir(i: int) -> void:
 		g.oyuncu = en
 		g.son_degisim = _zaman
 		ses.cal("tik", -10.0)
+
+# ---------------- market ----------------
+
+func _market_kur() -> void:
+	market = preload("res://scripts/oyun/market.gd").new()
+	market.urunler = Urunler.LISTE
+	market.depo = _depo
+	market.para_adi = "jeton"
+	market.esikler = Urunler.ESIK
+	market.puan = func() -> int: return int(_depo.get("puan", 0))
+	market.basari = func(id: String) -> bool: return Urunler.basari(id, kayit, kupa)
+	market.para_yolu = "Jeton maçlardan ve golden gelir; zor rakip daha çok verir."
+	market.puan_yolu = "Galibiyet 20-30, beraberlik 10, yenilgi 6, her gol 2, kupa 50 puan. Seviye yükseldikçe yeni ürün açılır."
+	market.kaydet = _kayit_yaz
+	market.yazi = arayuz.yazi_tipi
+	market.renk = {"zemin": Color("#131b2e"), "kart": Color("#1f2b47"), "kenar": Palet.LACIVERT_ACIK.lightened(0.12), "yazi": Palet.KREM,
+		"soluk": Palet.SOLUK, "vurgu": Palet.VURGU, "uyari": Color("#ff9a86")}
+	market.ses = func(ad: String) -> void: ses.cal({"al": "zip", "olmaz": "duvar", "tus": "tik"}[ad], -6.0)
+	market.simge = Urunler.ciz
+	market.kapaninca = func() -> void:
+		if durum == "menu":
+			if _gorunus != _gorunus_oku():
+				mac_baslat("demo")      # vitrin maçı yeni görünüşle oynansın
+			_ana_menu()
+		else:
+			arayuz.menu_ac()
+	add_child(market)
+
+## Başarısı tamamlanmış efsane ürünlerin adları.
+func _efsaneler() -> Array:
+	return Urunler.LISTE.filter(func(u: Dictionary) -> bool: return u.get("kd", "") == "e" and Urunler.basari(u["id"], kayit, kupa)).map(func(u: Dictionary) -> String: return u["ad"])
+
+func _gorunus_oku() -> Array:
+	return ["top", "bas", "forma"].map(func(g: String) -> String: return market.secili(g))
+
+## Ürünler yalnız bilgisayara karşı ve antrenmanda işler; karşılıklı maçta iki taraf eşittir.
+func _takviye_kur(ayni: bool) -> void:
+	_gorunus = _gorunus_oku()
+	if not ayni:
+		_maclik = []
+		if mod in ["cpu", "kupa", "iki_ayni"]:
+			for id: String in Urunler.MACLIK:
+				if (id != "avans" or mod != "kupa") and market.kullan(id, 1) > 0:
+					_maclik.append(id)
+			if not _maclik.is_empty():
+				_kayit_yaz()
+	if mod in ["cpu", "kupa", "iki_ayni", "antrenman"]:
+		mac.takviye[0] = Urunler.takviye(market.adet, _maclik)
+	if "avans" in _maclik:
+		mac.skor[0] = 1
+
+## Gol kutlaması ürünleri. yon: golün olduğu kale (+1 ya da -1).
+func _kutlama(yon: float) -> void:
+	match market.secili("kutlama"):
+		"konfeti":
+			for z: float in [-5.0, 0.0, 5.0]:
+				_patlat(Vector3(yon * (Mac.SAHA_X - 3.0), 4.2, z), [Palet.VURGU, Palet.MERCAN, Palet.KREM, Color("#5fd07a"), Color("#6fb6ff")], 70, 2.6, Vector3(0, -3.2, 0), 80.0, Vector2(1.5, 4.5), 0.26)
+		"fiskiye":
+			for i in 4:
+				get_tree().create_timer(i * 0.35, false).timeout.connect(func() -> void:
+					for z: float in [-1.0, 1.0]:
+						_patlat(Vector3(yon * (Mac.SAHA_X - 0.3), 0.3, z * (Mac.KALE_Z + 0.4)), [Palet.VURGU, Palet.KOR, Palet.KREM], 34, 0.95, Vector3(0, -11.0, 0), 16.0, Vector2(7.5, 11.0), 0.17))
+
+func _patlat(yer: Vector3, renkler: Array, adet: int, omur: float, cekim: Vector3, acilma: float, hiz: Vector2, boy: float) -> void:
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(boy, boy)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	q.material = m
+	p.mesh = q
+	p.amount = adet
+	p.lifetime = omur
+	p.one_shot = true
+	p.explosiveness = 0.85
+	p.direction = Vector3.UP
+	p.spread = acilma
+	p.gravity = cekim
+	p.initial_velocity_min = hiz.x
+	p.initial_velocity_max = hiz.y
+	p.angle_min = -180.0
+	p.angle_max = 180.0
+	p.angular_velocity_min = -220.0
+	p.angular_velocity_max = 220.0
+	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	g.offsets = range(renkler.size()).map(func(i: int) -> float: return float(i) / renkler.size())
+	g.colors = renkler
+	p.color_initial_ramp = g
+	add_child(p)
+	p.position = yer
+	p.emitting = true
+	p.finished.connect(p.queue_free)
 
 # ---------------- ana döngü ----------------
 
@@ -523,6 +633,11 @@ func _olay(ol: Dictionary) -> void:
 				arayuz.olay("KURTARIŞ!", "", Color(0.7, 1.0, 0.7), 0.6)
 		"duduk":
 			ses.cal("duduk", db - 4.0)
+		"uzatma":
+			ses.cal("duduk", db)
+			market.kullan("uzatma")
+			_kayit_yaz()
+			arayuz.olay("+30 SANİYE", "uzatma levhası kalktı", Palet.VURGU, 1.5)
 		"altin_gol":
 			ses.cal("duduk", db)
 			if not demo:
@@ -548,6 +663,8 @@ func _gol(ol: Dictionary) -> void:
 	if demo:
 		return
 	var t: int = ol["takim"]
+	if t == 0 or mod == "iki_karsi":
+		_kutlama(signf(mac.top.konum.x))
 	var o: int = ol["oyuncu"]
 	var alt := ""
 	if o >= 0:
@@ -713,7 +830,7 @@ func _kamera(delta: float) -> void:
 
 ## Oyun sonunda paylaşılacak cümle.
 func _paylas_metni() -> String:
-	return "Cep Ligi'nde maç bitti: %s %d – %d %s. Rövanşa var mısın?" % [arayuz.takim_adlari[0], mac.skor[0], mac.skor[1], arayuz.takim_adlari[1]] if durum == "sonuc" else ""
+	return "Cep Ligi'nde maç bitti: %s %d – %d %s. Rövanşa var mısın?" % [arayuz.takim_adlari[0], mac.skor[0], mac.skor[1], arayuz.takim_adlari[1]] if durum == "sonuc" and not market.acik else ""
 
 ## Telefonda ekranda görünecek tuşlar.
 func _dokun_duzen() -> Array:
@@ -724,6 +841,8 @@ func _dokun_duzen() -> Array:
 # ---------------- menüler ----------------
 
 func _unhandled_input(e: InputEvent) -> void:
+	if market.acik:
+		return
 	if e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START):
 		if durum == "mac":
 			_duraklat()
@@ -746,6 +865,7 @@ func _ana_menu() -> void:
 		["İki Kişi: Karşı Karşıya", "iki_karsi"],
 		["İki Kişi: Aynı Takımda", "iki_ayni"],
 		["Antrenman", "antrenman"],
+		["Market  ·  %d jeton" % market.para(), "market"],
 		["Ayarlar", "ayarlar"],
 		["Kontroller", "kontroller"],
 		["Hikâye", "hikaye"],
@@ -790,6 +910,9 @@ func _menu_secim(ad: String) -> void:
 			sahneler.giris(func() -> void:
 				mod = ""              # vitrin maçı yeniden kurulsun
 				_ana_menu())
+		"market":
+			arayuz.menu_gizle()
+			market.ac()
 		"ayarlar":
 			_ayarlar_menu()
 		"kontroller":
@@ -838,7 +961,7 @@ func _menu_secim(ad: String) -> void:
 			_devam()
 		"yeniden", "rovans":
 			arayuz.menu_gizle()
-			mac_baslat(mod)
+			mac_baslat(mod, ad == "yeniden")
 			durum = "mac"
 		"menu":
 			_ana_menu()
@@ -854,6 +977,7 @@ func _devam() -> void:
 
 func _mac_sonu() -> void:
 	durum = "sonuc"
+	var eski_efsane := _efsaneler()
 	var s: Array = mac.skor
 	var ist: Dictionary = mac.istatistik
 	var baslik := "BERABERE"
@@ -871,6 +995,8 @@ func _mac_sonu() -> void:
 		kayit["iki"][sonuc] += 1
 	var dugmeler := [["Rövanş", "rovans"], ["Ana Menü", "menu"]]
 	var alt := "maç sonu"
+	var rakip_z: int = int(kupa["tur"]) if mod == "kupa" else int(ayar["zorluk"])
+	var kupa_alindi := mod == "kupa" and sonuc == 0 and int(kupa["tur"]) >= 2
 	if mod == "kupa":
 		var tur: int = kupa["tur"]
 		if sonuc == 0:
@@ -892,12 +1018,20 @@ func _mac_sonu() -> void:
 			baslik = "BİR ŞANS DAHA"
 			alt = "%s: %s kazandı · bu kupada bir kez turu yeniden oynayabilirsin" % [KUPA_TURLAR[tur], arayuz.takim_adlari[1]]
 			dugmeler = [["Turu Yeniden Oyna", "kupa"], ["Ana Menü", "menu"]]
+		elif market.kullan("bilet") > 0:
+			baslik = "BİR ŞANS DAHA"
+			alt = "%s: %s kazandı · ek tur biletin kullanıldı, turu yeniden oyna" % [KUPA_TURLAR[tur], arayuz.takim_adlari[1]]
+			dugmeler = [["Turu Yeniden Oyna", "kupa"], ["Ana Menü", "menu"]]
 		else:
 			kupa["tur"] = 0
 			kupa["hak"] = true
 			baslik = "KUPADAN ELENDİN"
 			alt = "%s: %s kazandı · kupa baştan başlar" % [KUPA_TURLAR[tur], arayuz.takim_adlari[1]]
 			dugmeler = [["Kupaya Baştan Başla", "kupa"], ["Ana Menü", "menu"]]
+	var eski_puan: int = market.puan.call()
+	var kazanc := Urunler.kazanc(mod, sonuc, rakip_z, s[0] - (1 if "avans" in _maclik else 0), kupa_alindi)
+	market.para_ekle(kazanc[0])
+	_depo["puan"] = eski_puan + int(kazanc[1])
 	_kayit_yaz()
 	arayuz.ipucu.visible = false   # paylaş düğmesi aynı yerde
 	var top_sure: float = maxf(ist["topa_sahip"][0] + ist["topa_sahip"][1], 0.01)
@@ -907,6 +1041,11 @@ func _mac_sonu() -> void:
 		["Pas (isabetli/toplam):  %d/%d – %d/%d     Kor şut:  %d – %d" % [ist["pas_ok"][0], ist["pas"][0], ist["pas_ok"][1], ist["pas"][1], ist["kor_sut"][0], ist["kor_sut"][1]], ""],
 		["Topa sahip olma:  %%%d – %%%d     Kurtarış:  %d – %d" % [int(round(ist["topa_sahip"][0] / top_sure * 100.0)), int(round(ist["topa_sahip"][1] / top_sure * 100.0)), ist["kurtaris"][0], ist["kurtaris"][1]], ""],
 	]
+	satirlar.append(["+%d jeton (toplam %d)     Seviye %d, +%d puan" % [kazanc[0], market.para(), market.sev(), kazanc[1]], ""])
+	var acilan: Array = (_efsaneler().filter(func(a: String) -> bool: return a not in eski_efsane) + market.acilanlar(eski_puan, market.puan.call())).slice(0, 3).map(func(a: String) -> String: return tr(a))
+	if not acilan.is_empty():
+		satirlar.append(["Markette açıldı: %s" % ", ".join(acilan), ""])
+	dugmeler.insert(dugmeler.size() - 1, ["Market", "market"])
 	satirlar.append_array(dugmeler)
 	var t := create_tween()
 	t.tween_interval(1.2)
@@ -1001,8 +1140,12 @@ func _kayit_yukle() -> void:
 			kupa["en_iyi"] = clampi(int(kp["en_iyi"]), 0, 3)
 		if typeof(kp.get("hak")) == TYPE_BOOL:
 			kupa["hak"] = kp["hak"]
+	if typeof(d.get("market")) == TYPE_DICTIONARY:
+		_depo.merge(d["market"], true)
+	if not _depo.has("puan"):
+		_depo["puan"] = Urunler.eski_puan(kayit, kupa)   # marketten önceki maçlar da sayılır
 
 func _kayit_yaz() -> void:
 	var f := FileAccess.open(kayit_yolu, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"ayar": ayar, "kayit": kayit, "kupa": kupa, "stad_sira": _stad_sira}))
+		f.store_string(JSON.stringify({"ayar": ayar, "kayit": kayit, "kupa": kupa, "stad_sira": _stad_sira, "market": _depo}))

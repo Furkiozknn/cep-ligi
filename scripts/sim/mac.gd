@@ -105,6 +105,9 @@ var zincir := 0                    # art arda isabetli pas (0..ZINCIR_KOR)
 var zincir_takim := -1
 var zincir_t := 0.0
 var kor_sut := false               # havadaki top kor şutla mı gidiyor
+## Marketten gelen takım güçleri; boşken iki takım eşittir. kos, sut, kaleci, kontrol: çarpan. dizlik, vole, mangal, fitil: varsa işler.
+## uzatma: takım gerideyken süre biterse bir kez eklenecek saniye.
+var takviye := [{}, {}]
 var _bekleyen_pas := {}           # pas atan takım ve hedef (isabetli pas sayımı için)
 
 func _init(tohum: int = 1, takim_boyu: int = 4) -> void:
@@ -151,6 +154,9 @@ func kaleci_of(takim: int) -> Oyuncu:
 
 func sahip_takim() -> int:
 	return -1 if top.sahip < 0 else oyuncular[top.sahip].takim
+
+func _g(takim: int, ad: String) -> float:
+	return float(takviye[takim].get(ad, 1.0))
 
 func _olay(tur: String, veri: Dictionary = {}) -> void:
 	veri["tur"] = tur
@@ -215,14 +221,20 @@ func adim(komutlar: Dictionary, dt: float = DT) -> void:
 			return
 	sure += dt
 	if sure_sinir > 0.0 and sure >= sure_sinir and not altin_gol:
-		if skor[0] != skor[1]:
+		var geride := 0 if skor[0] < skor[1] else 1
+		if skor[0] != skor[1] and takviye[geride].has("uzatma"):
+			sure_sinir += float(takviye[geride]["uzatma"])
+			takviye[geride].erase("uzatma")
+			_olay("uzatma", {"takim": geride})
+		elif skor[0] != skor[1]:
 			durum = "bitti"
 			_olay("bitis")
 			return
-		altin_gol = true
-		_olay("altin_gol")
+		else:
+			altin_gol = true
+			_olay("altin_gol")
 	if zincir > 0:
-		zincir_t -= dt
+		zincir_t -= dt * (0.5 if takviye[zincir_takim].has("mangal") else 1.0)
 		if zincir_t <= 0.0:
 			zincir -= 1
 			zincir_t = ZINCIR_SURE * 0.5
@@ -274,7 +286,7 @@ func _eylemler(komutlar: Dictionary) -> void:
 
 func _vole_mumkun(o: Oyuncu) -> bool:
 	var d := o.konum.distance_to(top_yer())
-	return top.sahip < 0 and top.konum.y > 0.75 and top.konum.y < 2.4 and d < 1.35 and o.bekleme <= 0.0
+	return top.sahip < 0 and top.konum.y > 0.75 and top.konum.y < 2.4 and d < (1.75 if takviye[o.takim].has("vole") else 1.35) and o.bekleme <= 0.0
 
 func _birak(o: Oyuncu) -> void:
 	if top.sahip == o.no:
@@ -377,7 +389,7 @@ func sut(o: Oyuncu, guc: float, nisan: Vector2) -> void:
 		z_hedef = -signf(o.konum.y + 0.01) * KALE_Z * 0.55
 	var y_hedef := lerpf(0.35, 1.5, guc) + rng.randf_range(-0.2, 0.25)
 	var hedef := Vector3(kale.x, y_hedef, z_hedef)
-	var hiz := lerpf(15.0, 29.0, guc)
+	var hiz := lerpf(15.0, 29.0, guc) * _g(o.takim, "sut")
 	# baskı altında ve tam güçte isabet düşer
 	var baski := 0.0
 	for r in oyuncular:
@@ -426,7 +438,8 @@ func vole(o: Oyuncu, guc: float, nisan: Vector2) -> void:
 	var rovesata := o.yon.dot(kaleye) < -0.1
 	var hedef := Vector3(kale.x, rng.randf_range(0.5, 1.8), clampf(nisan.y * KALE_Z, -KALE_Z * 0.8, KALE_Z * 0.8))
 	var kor := _kor_harca(o)
-	_vur(o, hedef, lerpf(18.0, 27.0, guc) * (KOR_HIZ if kor else 1.0), (0.06 if rovesata else 0.05) * (KOR_SAPMA if kor else 1.0))
+	_vur(o, hedef, lerpf(18.0, 27.0, guc) * _g(o.takim, "sut") * (KOR_HIZ if kor else 1.0),
+		(0.06 if rovesata else 0.05) * (KOR_SAPMA if kor else 1.0) * (0.6 if takviye[o.takim].has("vole") else 1.0))
 	_vurus_anim(o, "rovesata" if rovesata else "vole")
 	istatistik["sut"][o.takim] += 1
 	_olay("rovesata" if rovesata else "vole", {"oyuncu": o.no, "kor": kor})
@@ -492,6 +505,8 @@ func _oyuncular_hareket(komutlar: Dictionary, dt: float) -> void:
 					var en_hiz := (HIZ_TOPLA_KOSU if k.kos else HIZ_TOPLA) if sahip else (HIZ_KOSU if k.kos else HIZ)
 					if o.kaleci:
 						en_hiz = KALECI_HIZ
+					else:
+						en_hiz *= _g(o.takim, "kos")
 					hedef_hiz = h * en_hiz
 		if o.durum == "kayma" or o.durum == "atlayis":
 			o.hiz = o.hiz.move_toward(hedef_hiz, IVME * 2.0 * dt) if o.durum == "atlayis" else o.hiz
@@ -531,7 +546,7 @@ func _oyuncular_hareket(komutlar: Dictionary, dt: float) -> void:
 
 func _sendelet(o: Oyuncu) -> void:
 	o.durum = "sendele"
-	o.durum_sure = 0.7
+	o.durum_sure = 0.35 if takviye[o.takim].has("dizlik") else 0.7
 	if top.sahip == o.no:
 		top.sahip = -1
 		top.hiz = Vector3(rng.randf_range(-3, 3), 1.5, rng.randf_range(-3, 3))
@@ -556,7 +571,7 @@ func _sahiplen(o: Oyuncu) -> void:
 			if _bekleyen_pas["kim"] != o.no and o.konum.distance_to(_bekleyen_pas["yer"]) >= ZINCIR_PAS_BOY:
 				zincir_t = ZINCIR_SURE
 				if zincir < ZINCIR_KOR:
-					zincir += 1
+					zincir += 2 if zincir == 0 and takviye[o.takim].has("fitil") else 1
 					_olay("zincir", {"oyuncu": o.no, "takim": o.takim, "n": zincir})
 		_bekleyen_pas = {}
 	if onceki != o.no:
@@ -618,7 +633,7 @@ func _sahiplik(dt: float) -> void:
 		if o.kaleci:
 			continue   # kaleciler _kaleciler içinde
 		var d = o.konum.distance_to(ty)
-		if d > KONTROL_MESAFE or top.konum.y > 1.0:
+		if d > KONTROL_MESAFE * _g(o.takim, "kontrol") or top.konum.y > 1.0:
 			continue
 		var bagil = (top_hiz - o.hiz).length()
 		if bagil > 17.0:
@@ -653,6 +668,7 @@ func _kaleciler(dt: float) -> void:
 		var menzil := KALECI_ATLAYIS_MENZIL if k.durum == "atlayis" else KALECI_MENZIL
 		if kor_sut:
 			menzil *= 0.85
+		menzil *= _g(t, "kaleci")
 		var yatay := Vector2(p.x, p.z).distance_to(k.konum)
 		if yatay > menzil + TOP_R or p.y > 2.35:
 			continue
