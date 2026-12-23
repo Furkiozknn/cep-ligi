@@ -13,6 +13,7 @@ const YEDEK := {2: {"kos": KEY_SLASH, "pas": KEY_COMMA, "sut": KEY_PERIOD, "ara"
 const KOL := {"pas": JOY_BUTTON_A, "sut": JOY_BUTTON_B, "ara": JOY_BUTTON_Y, "asirt": JOY_BUTTON_X, "kos": JOY_BUTTON_RIGHT_SHOULDER}
 
 var no := 1
+var tek := false                # sahada tek insan var: ok tuşları da koşturur
 var oyuncu := -1               # kontrol edilen oyuncu no
 var sarj := -1.0               # şut tuşu basılıyken geçen süre (-1: basılı değil)
 var son_degisim := 0.0
@@ -79,6 +80,8 @@ func _e(ad: String) -> String:
 ## Ekran yönü -> saha yönü. Kamera +z tarafından bakar: sağ = +x, yukarı = -z.
 func yon() -> Vector2:
 	var v := Input.get_vector(_e("sol"), _e("sag"), _e("yukari"), _e("asagi"))
+	if tek and v == Vector2.ZERO:
+		v = Input.get_vector("p2_sol", "p2_sag", "p2_yukari", "p2_asagi")
 	return v
 
 func basildi(ad: String) -> bool:

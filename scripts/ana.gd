@@ -313,6 +313,7 @@ func _insan_ekle(no: int, takim: int) -> void:
 	var g := Girdi.new(no)
 	girdiler.append(g)
 	insan_takim.append(takim)
+	girdiler[0].tek = girdiler.size() == 1
 
 func _ipucu_metni() -> String:
 	if girdiler.size() == 1:

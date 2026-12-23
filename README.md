@@ -18,7 +18,7 @@ two-player modes and practice.
 
 | Eylem | 1. oyuncu | 2. oyuncu | Oyun kolu |
 |---|---|---|---|
-| Hareket | W A S D | Ok tuşları | Sol çubuk |
+| Hareket | W A S D (tek kişide oklar da olur) | Ok tuşları | Sol çubuk |
 | Koş | Shift | Numpad 0 ya da / | RB / RT |
 | Pas | J | Numpad 1 ya da , | A |
 | Şut (basılı tut = güçlü) | K | Numpad 2 ya da . | B |
@@ -67,6 +67,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.6.1`: kupa ekranında tarayıcıda boş kutu çıkan işaret düzeltildi; maç sonunda paylaş düğmesi kontrol satırıyla çakışmıyor.
 - `v0.6.2`: tablette akıcılık: oyuncular tek ağda birleşti, görünmeyen gökyüzü yansıması kapatıldı. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.
 - `v0.7.0`: stadyuma göre top: Mahalle ve Kar Yaylası'nda futbol, Sahil'de voleybol, Çatı Katı'nda basketbol topu. Davranışı değişmedi. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
+- `v0.7.1`: tek kişide ok tuşları da koşturur.
 
 ## Lisans
 
