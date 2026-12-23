@@ -1,11 +1,16 @@
-# Cep Ligi — durum (22.12.2026, sürüm 0.8.0)
+# Cep Ligi — durum (23.12.2026, sürüm 0.9.0)
 
-Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve ses efektleri kodla üretilir; müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
+Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görseller kodla üretilir; maç sesleri gerçek kayıt (`ses/`, 0.9.0); müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
 - **Tamamlanma (tahmin):** %85. 1–5. aşamalar yazıldı ve çalıştırıldı; oyun kolu denenmedi.
 - **Değerlendirme:** 18.12.2026 (genel 6,2/10).
 - **Son yedek:** `_yedek\mini-futbol_20261218-235921_gorsel-yenileme.zip`
 - **Yayın görselleri:** `yayin-gorsel\` (7 dosya; kapak/ikon/afiş `araclar\yayin_uret.tscn` ile üretilir).
+
+## Sesler (0.9.0, 23.12.2026)
+
+- `ses/` 17 OGG (~430 KB), kaynak ve lisans `ses/KAYNAK.txt`. `ses.gd` içinde dizi verilen sesten her çalışta biri seçilir. Yalnız top sekmesi (`zip`) ve menü tıkı kodla üretilir.
+- Seviyeler eski sentez seslerin en gür 50 ms değerine eşitlendi. Kayıtlar grafikle seçildi, kulakla dinlenmedi.
 
 ## Ara sahneler (0.8.0, 23.12.2026)
 

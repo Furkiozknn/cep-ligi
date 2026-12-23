@@ -105,7 +105,10 @@ func _ready() -> void:
 	ortak = preload("res://scripts/oyun/ortak.gd").new()
 	ortak.taban = 0.5
 	ortak.adres = "https://furkiozknn.github.io/cep-ligi/"
-	ortak.kaynak = ["Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0", "Loafbrr · Balls · loafbrr.itch.io · CC0"]
+	ortak.kaynak = ["Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0", "Loafbrr · Balls · loafbrr.itch.io · CC0",
+		"Gregor Quendel · Free Crowd Cheering Sounds · gregor-quendel.itch.io · CC BY 4.0",
+		"Work With Sounds (Torsten Nilsson, Konrad Gutkowski) · Wikimedia Commons · CC BY 4.0",
+		"Ci · 400 Sounds Pack · ci.itch.io · CC0", "Anthousai · Freesound · CC0"]
 	ortak.menude = func() -> bool: return durum in ["menu", "duraklat"]
 	ortak.paylas = _paylas_metni
 	ortak.kalite = func(k: int) -> void: get_viewport().msaa_3d = Viewport.MSAA_2X if k == 0 else Viewport.MSAA_DISABLED
@@ -527,7 +530,7 @@ func _olay(ol: Dictionary) -> void:
 		"gol":
 			_gol(ol)
 		"bitis":
-			ses.cal("duduk", db)
+			ses.cal("duduk_son", db)
 			if not demo:
 				_mac_sonu()
 

@@ -69,6 +69,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.7.0`: stadyuma göre top: Mahalle ve Kar Yaylası'nda futbol, Sahil'de voleybol, Çatı Katı'nda basketbol topu. Davranışı değişmedi. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.7.1`: tek kişide ok tuşları da koşturur.
 - `v0.8.0`: kısa ara sahneler: mahalle sahasından kupaya giriş, final öncesi ve kupanın iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+- `v0.9.0`: gerçek ses kayıtları: tribün uğultusu ve gol coşkusu, hakem düdüğü (maç sonunda uzun), topa vuruş, file, direk ve kayma.
 
 ## Lisans
 
@@ -77,3 +78,5 @@ Kod MIT. Bkz. [LICENSE](LICENSE).
 Müzik: "Sketchbook 2024-08-01", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
 
 Toplar: Loafbrr, [Balls](https://loafbrr.itch.io/balls), CC0. Ayrıntı: `top/KAYNAK.txt`.
+
+Sesler (ayrıntı `ses/KAYNAK.txt`): tribün [Free Crowd Cheering Sounds](https://gregor-quendel.itch.io/free-crowd-cheering-sounds), Gregor Quendel, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); düdük ve seyirci tepkisi Work With Sounds (Konrad Gutkowski, Torsten Nilsson), Wikimedia Commons, CC BY 4.0; top, file ve kayma [400 Sounds Pack](https://ci.itch.io/400-sounds-pack), Ci, CC0; direk Anthousai, Freesound, CC0. Kayıtlar kesildi ve seviyeleri eşitlendi.

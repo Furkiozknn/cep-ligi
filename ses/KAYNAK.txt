@@ -1,0 +1,21 @@
+vurus1.ogg: "football_kicked"; vurus2.ogg: "football_kicked_3"; pas1.ogg: "football_kicked_2"; pas2.ogg: "football_kicked_4"; duvar1.ogg: "hit_muffled"; duvar2, direk.ogg: "hit_muffled_2"; ag1.ogg: "football_hit_net"; ag2.ogg: "football_hit_net_2"; kayma.ogg: "grass_shuffle"
+Paket: 400 Sounds Pack, Ci (ci.itch.io), https://ci.itch.io/400-sounds-pack
+Lisans: CC0 (kamu malı)
+
+direk.ogg: "hit - metallic - basketball hoop pipe 01" (Anthousai, https://freesound.org/people/Anthousai/sounds/406490/)
+Paket: Understar CC0 Sound Effects (Freesound kayıtları), https://nextgenrungames.itch.io/nextgen-cc0-game-audio-bundle
+Lisans: CC0 (kamu malı)
+
+duduk, duduk_son.ogg: "WWS Policewhistle"
+Paket: Work With Sounds / Konrad Gutkowski, https://commons.wikimedia.org/wiki/File:WWS_Policewhistle.ogg
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+gol1.ogg: "04 - Strong cheering - II - Short"; gol2.ogg: "03 - Strong cheering - I"; tribun.ogg: "10 - Ambience"
+Paket: Free Crowd Cheering Sounds, Gregor Quendel, https://gregor-quendel.itch.io/free-crowd-cheering-sounds
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+oh1, oh2.ogg: "WWS FootballAustriavs.Sweden"
+Paket: Work With Sounds / Torsten Nilsson, https://commons.wikimedia.org/wiki/File:WWS_FootballAustriavs.Sweden.ogg
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+Sesler kesildi, seviyeleri eşitlendi; döngülerin uçları kaynaştırıldı, bazıları üst üste bindirildi.
