@@ -6,7 +6,7 @@
 
 Kafesli sahada 4'e 4 arcade futbol. Pas ver, ara pası at, aşırt, şutu basılı tutup güçlendir; top duvardan
 seker, oyun durmaz. Bilgisayara karşı, üç turluk Cep Kupası, iki kişilik modlar ve antrenman var. Godot 4.7 ile
-yapıldı; görseller ve ses efektleri kodla üretilir, tek hazır varlık müziktir (CC0).
+yapıldı; görseller ve ses efektlerinin çoğu kodla üretilir; müzik ve toplar hazırdır (CC0).
 
 A 4-a-side arcade football game in a walled cage pitch, made with Godot 4.7: pass, through-ball, lob and charge
 your shot; three passes in a row set the ball ablaze for a harder strike; the ball bounces off the walls and play never stops. Versus AI, a three-round cup, two local
@@ -66,9 +66,12 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.6.0`: üç yeni stadyum: Kar Yaylası (top uzun kayar), Sahil (kumda çabuk durur) ve Çatı Katı (çok seker); sırayla ya da Ayarlar'dan seçerek. Ayrıca telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 - `v0.6.1`: kupa ekranında tarayıcıda boş kutu çıkan işaret düzeltildi; maç sonunda paylaş düğmesi kontrol satırıyla çakışmıyor.
 - `v0.6.2`: tablette akıcılık: oyuncular tek ağda birleşti, görünmeyen gökyüzü yansıması kapatıldı. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.
+- `v0.7.0`: stadyuma göre top: Mahalle ve Kar Yaylası'nda futbol, Sahil'de voleybol, Çatı Katı'nda basketbol topu. Davranışı değişmedi. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 
 ## Lisans
 
 Kod MIT. Bkz. [LICENSE](LICENSE).
 
 Müzik: "Sketchbook 2024-08-01", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
+
+Toplar: Loafbrr, [Balls](https://loafbrr.itch.io/balls), CC0. Ayrıntı: `top/KAYNAK.txt`.

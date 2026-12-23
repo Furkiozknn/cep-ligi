@@ -1,4 +1,4 @@
-# Cep Ligi — durum (22.12.2026, sürüm 0.6.2)
+# Cep Ligi — durum (22.12.2026, sürüm 0.7.0)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve ses efektleri kodla üretilir; müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
@@ -65,3 +65,6 @@ godot --path "D:\Claude Code\oyunlar\mini-futbol"
 
 ## v0.6.2 (22.12.2026)
 - Tablette akıcılık: oyuncular tek ağda birleşti, görünmeyen gökyüzü yansıması kapatıldı. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.
+
+## v0.7.0 (23.12.2026)
+- Stadyuma göre top: Mahalle ve Kar Yaylası'nda futbol, Sahil'de voleybol, Çatı Katı'nda basketbol topu. Davranışı değişmedi. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.

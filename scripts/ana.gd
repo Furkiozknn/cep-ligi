@@ -10,6 +10,9 @@ const Ses = preload("res://scripts/oyun/ses.gd")
 const Arayuz = preload("res://scripts/oyun/arayuz.gd")
 const Palet = preload("res://scripts/oyun/palet.gd")
 const TOP_SHADER = preload("res://shaders/top.gdshader")
+## Loafbrr, Balls (CC0), bkz. top/KAYNAK.txt. Sıra stadyumlarla aynı: mahalle, kar, sahil, çatı.
+const TOPLAR := [[preload("res://top/futbol.obj"), preload("res://top/futbol.png")], [preload("res://top/futbol.obj"), preload("res://top/futbol.png")],
+	[preload("res://top/voleybol.obj"), preload("res://top/voleybol.png")], [preload("res://top/basketbol.obj"), preload("res://top/basketbol.png")]]
 const GOLGE_SHADER = preload("res://shaders/golge.gdshader")
 signal olay_oldu(ol: Dictionary)
 var kayit_yolu := "user://kayit.json"
@@ -99,6 +102,7 @@ func _ready() -> void:
 	ortak = preload("res://scripts/oyun/ortak.gd").new()
 	ortak.taban = 0.5
 	ortak.adres = "https://furkiozknn.github.io/cep-ligi/"
+	ortak.kaynak = ["Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0", "Loafbrr · Balls · loafbrr.itch.io · CC0"]
 	ortak.menude = func() -> bool: return durum in ["menu", "duraklat"]
 	ortak.paylas = _paylas_metni
 	ortak.kalite = func(k: int) -> void: get_viewport().msaa_3d = Viewport.MSAA_2X if k == 0 else Viewport.MSAA_DISABLED
@@ -147,21 +151,23 @@ func _boyut_degisti() -> void:
 	var b := get_viewport().get_visible_rect().size
 	kamera.fov = 42.0 if b.x / maxf(b.y, 1.0) >= 1.6 else 48.0
 
+## Topun modeli stadyuma göre değişir; fizik aynıdır.
+func _top_sec() -> void:
+	var t: Array = TOPLAR[clampi(saha.stad if saha != null else 0, 0, TOPLAR.size() - 1)]
+	top_mesh.mesh = t[0]
+	top_mesh.scale = Vector3.ONE * Mac.TOP_R
+	(top_mesh.material_override as ShaderMaterial).set_shader_parameter("doku", t[1])
+
 func _top_kur() -> void:
 	top_dugum = Node3D.new()
 	add_child(top_dugum)
 	top_mesh = MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = Mac.TOP_R
-	sm.height = Mac.TOP_R * 2.0
-	sm.radial_segments = 20
-	sm.rings = 10
-	top_mesh.mesh = sm
 	var tm := ShaderMaterial.new()
 	tm.shader = TOP_SHADER
 	tm.next_pass = Saha.kontur_mat()
 	top_mesh.material_override = tm
 	top_dugum.add_child(top_mesh)
+	_top_sec()
 	# kor topun arkasında kalan kıvılcımlar
 	top_iz = CPUParticles3D.new()
 	top_iz.local_coords = false
@@ -222,6 +228,7 @@ func mac_baslat(yeni_mod: String) -> void:
 		_kayit_yaz()
 	if no != saha.stad or mod == "demo":
 		saha.stad_ayarla(no)
+		_top_sec()
 	mac.zemin = Mac.ZEMINLER[no]
 	if mod == "antrenman":
 		mac.antrenman_kur()
@@ -664,7 +671,7 @@ func _top_goster(p: Vector3, _donus: float, _delta: float) -> void:
 		_top_basis = _top_basis.orthonormalized()
 	_onceki_top = p
 	top_dugum.position = p
-	top_mesh.basis = _top_basis
+	top_mesh.basis = _top_basis.scaled(Vector3.ONE * Mac.TOP_R)
 	var yuk := clampf((p.y - Mac.TOP_R) / 4.0, 0.0, 1.0)
 	top_golge.position = Vector3(p.x, 0.025, p.z)
 	top_golge.scale = Vector3.ONE * (0.7 + yuk * 0.6)

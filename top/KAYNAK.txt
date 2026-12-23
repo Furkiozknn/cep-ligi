@@ -1,0 +1,3 @@
+futbol, voleybol, basketbol (.obj, .png): Loafbrr; dokular küçültüldü
+Paket: Balls, https://loafbrr.itch.io/balls
+Lisans: CC0 (kamu malı)
