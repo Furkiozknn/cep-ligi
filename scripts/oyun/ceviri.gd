@@ -2,6 +2,18 @@ extends RefCounted
 ## Türkçe metin -> İngilizcesi. Biçim dil.gd içinde anlatılır.
 
 const TABLO := [
+	["Geç", "Skip"], ["Hikâye", "Story"],
+	["Okul bitince herkes aynı yere koşar: mahalledeki kafese.", "When school is out, everyone runs to the same place: the cage."],
+	["Taç yok, korner yok. Top duvardan döner, oyun durmaz.", "No throw-ins, no corners. The ball comes off the wall and play goes on."],
+	["Üç isabetli pas topu kor yapar. Onu kaleci bile tutamaz.", "Three clean passes set the ball on fire. Even a keeper can't hold it."],
+	["Ortada tek bir kupa var. Dört takım da onu istiyor.", "There is only one cup. All four teams want it."],
+	["Final. Mahallede kimse evde değil.", "The final. Nobody in the neighborhood is at home."],
+	["{} kupanın son sahibi. Geri vermeye niyetleri yok.", "{} hold the cup. They don't plan to give it back."],
+	["{} kupayı kaldırdı. Bütün mahalle ayakta.", "{} lifted the cup. The whole neighborhood is on its feet."],
+	["Hava karardı, kimse eve gitmedi. Kupa bu gece sahada uyuyacak.", "It got dark and nobody went home. Tonight the cup sleeps on the pitch."],
+	["Kafeste ilk galibiyet. Artık herkes adını biliyor.", "First win in the cage. Now everyone knows your name."],
+	["Son düdük. Ayaklar ağır, kimse konuşmuyor.", "Final whistle. Heavy legs, nobody talks."],
+	["Ama kafesin kapısı kilitlenmez. Top hâlâ orada.", "But the cage is never locked. The ball is still there."],
 	["Açık", "On"],
 	["Kapalı", "Off"],
 	["açık", "on"],

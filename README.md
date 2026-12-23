@@ -68,6 +68,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.6.2`: tablette akıcılık: oyuncular tek ağda birleşti, görünmeyen gökyüzü yansıması kapatıldı. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.
 - `v0.7.0`: stadyuma göre top: Mahalle ve Kar Yaylası'nda futbol, Sahil'de voleybol, Çatı Katı'nda basketbol topu. Davranışı değişmedi. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.7.1`: tek kişide ok tuşları da koşturur.
+- `v0.8.0`: kısa ara sahneler: mahalle sahasından kupaya giriş, final öncesi ve kupanın iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 
 ## Lisans
 

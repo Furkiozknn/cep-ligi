@@ -1,4 +1,4 @@
-# Cep Ligi — durum (22.12.2026, sürüm 0.7.1)
+# Cep Ligi — durum (22.12.2026, sürüm 0.8.0)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve ses efektleri kodla üretilir; müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
@@ -6,6 +6,11 @@ Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görsel ve s
 - **Değerlendirme:** 18.12.2026 (genel 6,2/10).
 - **Son yedek:** `_yedek\mini-futbol_20261218-235921_gorsel-yenileme.zip`
 - **Yayın görselleri:** `yayin-gorsel\` (7 dosya; kapak/ikon/afiş `araclar\yayin_uret.tscn` ile üretilir).
+
+## Ara sahneler (0.8.0, 23.12.2026)
+
+- `scripts/oyun/ara_sahne.gd` (bant, yazı, geçme; bütün Godot oyunlarında aynı dosya), `scripts/oyun/sahneler.gd` (sahneler, kupanın modeli). Giriş ilk tek kişilik maçta, final öncesi, ilk galibiyet ve ilk yenilgi birer kez; kupayı kaldırma her kupada. İki kişilik maçta ve antrenmanda açılmaz; `durum == "sahne"` iken maç ilerlemez.
+- Dar ekranda sahnenin görüş açısı büyür (`_bak`).
 
 ## Pas zinciri (0.3.0, 22.12.2026)
 
@@ -71,3 +76,6 @@ godot --path .
 
 ## v0.7.1 (23.12.2026)
 - Tek kişide ok tuşları da koşturur.
+
+## v0.8.0 (23.12.2026)
+- Kısa ara sahneler: mahalle sahasından kupaya giriş, final öncesi ve kupanın iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.

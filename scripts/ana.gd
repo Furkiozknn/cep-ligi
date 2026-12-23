@@ -41,9 +41,12 @@ var _isi := 0.0                    # topun görünen sıcaklığı (0..1)
 var top_golge: MeshInstance3D
 var pas_balonu: Label3D
 var etiketler := []               # insan oyuncu üstündeki 1P/2P yazısı
-var durum := "menu"               # menu, mac, duraklat, sonuc
+var durum := "menu"               # menu, mac, duraklat, sonuc, sahne
 var dokun: CanvasLayer           # telefon tuşları
 var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
+var ara: CanvasLayer               # ara sahne bantları ve yazısı
+var sahneler
+var sahnesiz := false              # otomatik tur ve profil koşarken ara sahne açılmaz
 var mod := "demo"                 # demo, cpu, iki_karsi, iki_ayni, antrenman
 var ayar := {"zorluk": 1, "sure": 150.0, "gece": false, "ses": true, "muzik": true, "takim": 0, "stad": -1}   # stad -1: her maç sıradaki stadyum
 var _stad_sira := 0
@@ -107,6 +110,9 @@ func _ready() -> void:
 	ortak.paylas = _paylas_metni
 	ortak.kalite = func(k: int) -> void: get_viewport().msaa_3d = Viewport.MSAA_2X if k == 0 else Viewport.MSAA_DISABLED
 	add_child(ortak)
+	ara = preload("res://scripts/oyun/ara_sahne.gd").new()
+	add_child(ara)
+	sahneler = preload("res://scripts/oyun/sahneler.gd").new(self)
 	_top_kur()
 	pas_balonu = Label3D.new()
 	pas_balonu.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -132,6 +138,7 @@ func _ready() -> void:
 			profil = a.substr(9)
 		elif a.begins_with("--etiket="):
 			etiket = a.substr(9)
+	sahnesiz = profil != "" or oto != ""
 	if profil != "":
 		var P = load("res://scripts/profil.gd")
 		var pr = P.new()
@@ -375,6 +382,8 @@ func _degistir(i: int) -> void:
 
 func _process(delta: float) -> void:
 	_zaman += delta
+	if durum == "sahne":            # oyuncuları ve kamerayı ara sahne oynatır
+		return
 	if durum == "duraklat":
 		_gorselleri_guncelle(0.0)
 		return
@@ -736,6 +745,7 @@ func _ana_menu() -> void:
 		["Antrenman", "antrenman"],
 		["Ayarlar", "ayarlar"],
 		["Kontroller", "kontroller"],
+		["Hikâye", "hikaye"],
 	]
 	if not OS.has_feature("web"):  # tarayıcıda sekme oyunun içinden kapatılamaz
 		secenekler.append(["Çıkış", "cikis"])
@@ -763,9 +773,20 @@ func _menu_secim(ad: String) -> void:
 		"cpu", "iki_karsi", "iki_ayni", "antrenman", "kupa_bas":
 			if ad == "kupa_bas":
 				ad = "kupa"
-			arayuz.menu_gizle()
-			mac_baslat(ad)
-			durum = "mac"
+			var basla := func() -> void:
+				arayuz.menu_gizle()
+				mac_baslat(ad)
+				durum = "mac"
+				if ad == "kupa" and int(kupa["tur"]) == 2 and not sahnesiz and ara.ilk("final"):
+					sahneler.final_mac(func() -> void: pass)
+			if ad in ["cpu", "kupa"] and not sahnesiz and ara.ilk("giris"):
+				sahneler.giris(basla)
+			else:
+				basla.call()
+		"hikaye":
+			sahneler.giris(func() -> void:
+				mod = ""              # vitrin maçı yeniden kurulsun
+				_ana_menu())
 		"ayarlar":
 			_ayarlar_menu()
 		"kontroller":
@@ -886,7 +907,19 @@ func _mac_sonu() -> void:
 	satirlar.append_array(dugmeler)
 	var t := create_tween()
 	t.tween_interval(1.2)
-	t.tween_callback(func(): arayuz.menu_goster(baslik, alt, satirlar))
+	t.tween_callback(func():
+		var goster := func() -> void:
+			durum = "sonuc"
+			arayuz.menu_goster(baslik, alt, satirlar)
+		var tek := mod in ["cpu", "kupa"] and not sahnesiz
+		if tek and baslik == "KUPA SENİN!":
+			sahneler.zafer(true, goster)
+		elif tek and sonuc == 0 and ara.ilk("galibiyet"):
+			sahneler.zafer(false, goster)
+		elif tek and sonuc == 2 and ara.ilk("yenilgi"):
+			sahneler.yenilgi(goster)
+		else:
+			goster.call())
 
 # ---------------- Cep Kupası ----------------
 
