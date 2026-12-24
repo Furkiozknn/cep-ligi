@@ -14,7 +14,7 @@ func _process(_d: float) -> bool:
 		return true
 	_bitti = true
 	var secili := OS.get_cmdline_user_args()
-	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_zincir", "test_takviye", "test_market", "test_stadyumlar", "test_maclar", "test_zor_kolay"]:
+	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_zincir", "test_takviye", "test_market", "test_stadyumlar", "test_parmak_menu", "test_maclar", "test_zor_kolay"]:
 		if not secili.is_empty() and not f in secili:
 			continue
 		print("# ", f)
@@ -507,3 +507,19 @@ func test_zor_kolay() -> void:
 		kolay_gol += r["skor"][1]
 	print("  zor-kolay 8 mac: zor %d gol, kolay %d gol" % [zor_gol, kolay_gol])
 	bekle(zor_gol > kolay_gol * 1.5, "zor yapay zekâ kolayı açık farkla yener", "%d-%d" % [zor_gol, kolay_gol])
+
+func test_parmak_menu() -> void:
+	var a = preload("res://scripts/oyun/arayuz.gd").new()
+	root.add_child(a)
+	var sec := [["Metin", ""], ["Takım", "t"], ["Zorluk", "z"], ["Süre", "s"], ["Geri", "geri"]]
+	a.menu_goster("AYARLAR", "", sec)
+	for p: bool in [false, true, false]:
+		a.parmak_sec(p)
+		var d: Array = a._menu_kutu.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion() and not b.get_parent().is_queued_for_deletion())
+		var boy: float = d.map(func(b: Button) -> float: return b.custom_minimum_size.y).min()
+		var yan: int = d.filter(func(b: Button) -> bool: return b.get_parent() is HBoxContainer).size()
+		bekle(d.size() == 4 and a.menu.visible and (boy >= 70.0) == p and yan == (2 if p else 0), "menü, parmak %s" % p, "düğme %d, boy %d, yan yana %d" % [d.size(), boy, yan])
+	a.menu_gizle()
+	a.parmak_sec(true)
+	bekle(not a.menu.visible, "gizli menü düzen değişince açılmaz")
+	a.free()

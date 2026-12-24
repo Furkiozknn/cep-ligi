@@ -112,3 +112,9 @@ godot --path .
 - Yenilgide `_hedef()`: seviyesi açılmış ürünlerden jetonu en yakın olanı yazar. "Kolay'da Dene" / "Orta'da Dene" (`kolaylas`) zorluğu bir kademe indirip yeni maç açar; kupada ve Kolay'da çıkmaz.
 - Ana menü paneli 16 piksel daraldı: sağ üstteki dil düğmesi panele değiyordu.
 - Ortak `market.gd`: alınmış üründe sıradaki kademe seviyeye takılıysa kart sönmez, düğme "Alındı" yazar.
+
+## v0.10.4 (24.12.2026): telefon menüsü
+- `arayuz.parmak` (`ortak.dokunma`): menü 836 birim geniş, düğmeler ikişer dizilir, 72 birim (36 dp), aralarında 10-12 birim. "geri" ve düğme sayısı tekse ilk düğme tam satırdır (`menu_goster`). Uzun yazı `_yarim()` ile küçülür. Klavye ve oyun kolu düzeni aynı.
+- `parmak_sec()` düzen değişince menüyü yeniden kurar, gizliyse gizli bırakır; basılı düğme varken beklenir.
+- Kontroller: telefonda oyun kolu ve "Esc / Start" satırı yerine "Sağ üstteki II oyunu durdurur." (`ceviri.gd` DOKUNMA); Android'de ikinci oyuncu satırı yok.
+- Test: `test_parmak_menu`.

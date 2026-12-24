@@ -256,4 +256,5 @@ const DOKUNMA := [
 	["1. OYUNCU:  hareket {} {} {} {} · koş {} · pas {} · şut {} (basılı tut = güçlü) · ara pası {} · aşırt {}", "Soldaki çubukla yürü, sonuna kadar itince koşarsın. Sağda Şut (basılı tut = güçlü), Pas, Ara pas ve Aşırt.", "Move with the left stick; push it all the way to run. Shoot (hold = power), Pass, Through and Lob are on the right."],
 	["2. OYUNCU:  oklar · koş {} · pas {} · şut {} · ara {} · aşırt {}", "İki kişilik maç klavye ya da oyun kolu ister.", "Two-player matches need a keyboard or gamepad."],
 	["Top rakipteyken: şut tuşu = kayarak müdahale, pas tuşu = oyuncu değiştir. Havadaki topa şut = vole / röveşata.", "Top rakipteyken: Şut = kayarak müdahale, Pas = oyuncu değiştir. Havadaki topa Şut = vole / röveşata.", "Defending: Shoot = sliding tackle, Pass = switch player. Shoot a ball in the air = volley / overhead kick."],
+	["Oyun kolu: sol çubuk, A pas, B şut, Y ara pası, X aşırt, RB/RT koş. Esc / Start = duraklat.", "Sağ üstteki II oyunu durdurur.", "The II button at the top right pauses the game."],
 ]

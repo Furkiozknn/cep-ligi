@@ -501,6 +501,8 @@ func _patlat(yer: Vector3, renkler: Array, adet: int, omur: float, cekim: Vector
 
 func _process(delta: float) -> void:
 	_zaman += delta
+	if arayuz.parmak != ortak.dokunma and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):      # basılan düğme parmağın altında yenilenmesin
+		arayuz.parmak_sec(ortak.dokunma)
 	if durum == "sahne":            # oyuncuları ve kamerayı ara sahne oynatır
 		return
 	if durum == "duraklat":

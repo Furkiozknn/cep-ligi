@@ -23,6 +23,8 @@ var menu: Control
 var _menu_kutu: VBoxContainer
 var _menu_baslik: Label
 var _menu_alt: Label
+var _son_menu: Array = []
+var parmak := false          # dokunarak oynanıyor: menü iki sütun, düğmeler büyük
 var ayarlar := {}
 var _olay_tw: Tween
 var _cipler := []
@@ -269,9 +271,9 @@ func _menu_kur() -> void:
 func _dugme(metin: String, ad: String) -> Button:
 	var b := Button.new()
 	b.text = metin
-	b.custom_minimum_size = Vector2(424, 44)
+	b.custom_minimum_size = Vector2(424, 72 if parmak else 44)
 	b.focus_mode = Control.FOCUS_ALL
-	b.add_theme_font_size_override("font_size", 21)
+	b.add_theme_font_size_override("font_size", 24 if parmak else 21)
 	for durum in ["normal", "hover", "pressed", "focus"]:
 		var s := StyleBoxFlat.new()
 		s.set_corner_radius_all(10)
@@ -288,29 +290,66 @@ func _dugme(metin: String, ad: String) -> Button:
 	b.pressed.connect(func(): secim.emit(ad))
 	return b
 
-## secenekler: [[metin, ad], ...]
+## secenekler: [[metin, ad], ...]. Parmakla düğmeler ikişer dizilir; "geri" ve artan ilk düğme tam satırdır.
 func menu_goster(baslik: String, alt: String, secenekler: Array) -> void:
+	_son_menu = [baslik, alt, secenekler]
 	for c in _menu_kutu.get_children():
 		c.queue_free()
 	_menu_baslik.text = baslik
 	_menu_alt.text = alt
 	_menu_alt.visible = alt != ""
+	var gen := 836.0 if parmak else 424.0
+	_menu_alt.custom_minimum_size.x = gen
+	_menu_alt.add_theme_font_size_override("font_size", 21 if parmak else 18)
+	_menu_kutu.add_theme_constant_override("separation", 10 if parmak else 6)
+	var sayi := secenekler.filter(func(s: Array) -> bool: return s[1] not in ["", "geri"]).size()
+	var satir: HBoxContainer = null
 	var ilk: Button = null
 	for s in secenekler:
 		if s[1] == "":
-			var e := _etiket(s[0], 17, P.SOLUK)
+			var e := _etiket(s[0], 21 if parmak else 17, P.KREM if parmak else P.SOLUK)
 			e.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			e.custom_minimum_size = Vector2(424, 0)
+			e.custom_minimum_size = Vector2(gen, 0)
 			_menu_kutu.add_child(e)
+			satir = null
 			continue
 		var b := _dugme(s[0], s[1])
-		_menu_kutu.add_child(b)
+		if not parmak or s[1] == "geri" or (ilk == null and sayi % 2 == 1):
+			_menu_kutu.add_child(b)
+			satir = null
+		else:
+			if satir == null:
+				satir = HBoxContainer.new()
+				satir.add_theme_constant_override("separation", 12)
+				_menu_kutu.add_child(satir)
+			_yarim(b, (gen - 12.0) * 0.5)
+			satir.add_child(b)
+			if satir.get_child_count() == 2:
+				satir = null
 		if ilk == null:
 			ilk = b
 	menu.visible = true
 	if ilk != null:
 		ilk.call_deferred("grab_focus")
+
+## Yarım satırlık düğme: yazı sığana kadar küçülür.
+func _yarim(b: Button, gen: float) -> void:
+	b.custom_minimum_size.x = gen
+	var boy := 24
+	while boy > 16 and yazi_tipi.get_string_size(tr(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > gen - 28.0:
+		boy -= 1
+	b.add_theme_font_size_override("font_size", boy)
+
+## Dokunma ya da klavye: menü yeni düzenle yeniden kurulur, açık ya da gizli kalır.
+func parmak_sec(p: bool) -> void:
+	if p == parmak:
+		return
+	parmak = p
+	if not _son_menu.is_empty():
+		var acik := menu.visible
+		menu_goster.callv(_son_menu)
+		menu.visible = acik
 
 func menu_gizle() -> void:
 	menu.visible = false
@@ -318,8 +357,8 @@ func menu_gizle() -> void:
 ## Gizlenen menüyü olduğu gibi geri getirir.
 func menu_ac() -> void:
 	menu.visible = true
-	for c in _menu_kutu.get_children():
-		if c is Button and not c.is_queued_for_deletion():
+	for c in _menu_kutu.find_children("*", "Button", true, false):
+		if not c.is_queued_for_deletion() and not c.get_parent().is_queued_for_deletion():
 			c.grab_focus()
 			return
 
@@ -327,8 +366,9 @@ func kontrol_metni() -> String:
 	var t := "1. OYUNCU:  hareket %s %s %s %s · koş %s · pas %s · şut %s (basılı tut = güçlü) · ara pası %s · aşırt %s\n" % [
 		Girdi.tus_adi(1, "yukari"), Girdi.tus_adi(1, "sol"), Girdi.tus_adi(1, "asagi"), Girdi.tus_adi(1, "sag"),
 		Girdi.tus_adi(1, "kos"), Girdi.tus_adi(1, "pas"), Girdi.tus_adi(1, "sut"), Girdi.tus_adi(1, "ara"), Girdi.tus_adi(1, "asirt")]
-	t += "2. OYUNCU:  oklar · koş %s · pas %s · şut %s · ara %s · aşırt %s\n" % [
-		Girdi.tus_adi(2, "kos"), Girdi.tus_adi(2, "pas"), Girdi.tus_adi(2, "sut"), Girdi.tus_adi(2, "ara"), Girdi.tus_adi(2, "asirt")]
+	if not OS.has_feature("android"):      # orada iki kişilik maç yok
+		t += "2. OYUNCU:  oklar · koş %s · pas %s · şut %s · ara %s · aşırt %s\n" % [
+			Girdi.tus_adi(2, "kos"), Girdi.tus_adi(2, "pas"), Girdi.tus_adi(2, "sut"), Girdi.tus_adi(2, "ara"), Girdi.tus_adi(2, "asirt")]
 	t += "Top rakipteyken: şut tuşu = kayarak müdahale, pas tuşu = oyuncu değiştir. Havadaki topa şut = vole / röveşata.\n"
 	t += "Pas zinciri: rakip kapmadan art arda 3 pas topu kor yapar; sonraki şut daha sert gider, kaleci tutamaz.\n"
 	t += "Oyun kolu: sol çubuk, A pas, B şut, Y ara pası, X aşırt, RB/RT koş. Esc / Start = duraklat."

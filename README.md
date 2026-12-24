@@ -75,6 +75,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.10.1`: ilk yenilgide maçın iki kez sayılması düzeltildi. Hiç tuşa basılmadan biten maç jeton vermez. Android uygulaması hazırlandı.
 - `v0.10.2`: hiç oynanmayan maç artık gerçekten jeton vermez; v0.10.1'de oyuncunun pasa kendiliğinden koşması oynamak sayılıyordu.
 - `v0.10.3`: yeni oyuncu Kolay zorlukta başlar (Ayarlar'dan değişir). Yenilgi ekranı sıradaki ürüne kaç jeton kaldığını yazar ve bir kademe kolayda maç önerir. Alınmış ürün, sıradaki kademesi kapalı diye "Kilitli" görünmez.
+- `v0.10.4`: telefonda menüler iki sütun oldu, düğmeler büyüdü ve aralandı. Kontroller sayfası dokunmatik tuşları anlatır; oyun kolu ve Esc yazmaz. Maç sonu ve kupa yazıları büyüdü.
 
 ## Lisans
 
