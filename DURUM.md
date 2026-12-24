@@ -54,6 +54,7 @@ godot --path .
 
 ## Bilinen eksik
 
+- İngilizcede ÇINARLAR takımı "PLANES" yazıyor, uçak gibi okunuyor; "SYCAMORES" önerilir (`scripts/oyun/ceviri.gd`).
 - Oyun kolu denenmedi (kod var). Ses kulakla dinlenmedi.
 - İçerik az (4 takım, 1 stadyum); paylaşma yok.
 
