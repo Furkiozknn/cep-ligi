@@ -113,6 +113,13 @@ godot --path .
 - Ana menü paneli 16 piksel daraldı: sağ üstteki dil düğmesi panele değiyordu.
 - Ortak `market.gd`: alınmış üründe sıradaki kademe seviyeye takılıysa kart sönmez, düğme "Alındı" yazar.
 
+## İlk dakika (25.12.2026, yayınlanmadı)
+- Şut tuşu yalnız top rakipteyken ve 5 m içindeyken kaydırır (`Girdi.rakipte`, `KAYMA_MENZIL`). Top bizdeyken ya da pas yoldayken basılan şut 0,7 sn bekler, rakip yarıda top gelince çekilir (`erken`). Şut'a sürekli basan denemede yerde geçen süre %35'ten %16'ya indi. Bilgisayarın oynayışı değişmedi.
+- Dokunmatikte düğmeler top rakipteyken "Kay" ve "Değiştir" yazar.
+- Büyük yazılar (`arayuz.olay`) istenen süre kadar kalır: `set_parallel` beklemeyi de paralel yapıyor, hepsi yarım saniyede sönüyordu. Yazılar yukarı alındı, ortadaki oyuncuyu örtmüyor.
+- İlk stadyumda maç başında takımın adı ve hangi kaleye oynadığın yazar; tek kişide oyuncunun üstünde "SEN" yazar.
+- Gol tekrarında yalnız golün kendisi ağır çekim (golden santraya 9,7 yerine 8,1 sn); tekrar yazısının altında nasıl geçileceği yazar.
+
 ## v0.10.4 (24.12.2026): telefon menüsü
 - `arayuz.parmak` (`ortak.dokunma`): menü 836 birim geniş, düğmeler ikişer dizilir, 72 birim (36 dp), aralarında 10-12 birim. "geri" ve düğme sayısı tekse ilk düğme tam satırdır (`menu_goster`). Uzun yazı `_yarim()` ile küçülür. Klavye ve oyun kolu düzeni aynı.
 - `parmak_sec()` düzen değişince menüyü yeniden kurar, gizliyse gizli bırakır; basılı düğme varken beklenir.
