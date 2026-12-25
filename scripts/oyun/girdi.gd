@@ -13,6 +13,10 @@ const YEDEK := {2: {"kos": KEY_SLASH, "pas": KEY_COMMA, "sut": KEY_PERIOD, "ara"
 const KOL := {"pas": JOY_BUTTON_A, "sut": JOY_BUTTON_B, "ara": JOY_BUTTON_Y, "asirt": JOY_BUTTON_X, "kos": JOY_BUTTON_RIGHT_SHOULDER}
 
 var no := 1
+const KAYMA_MENZIL := 5.0        # top bundan uzaktayken kaymak hiçbir işe yaramaz
+const ERKEN_SURE := 0.7          # top gelmeden basılan şut bu kadar beklenir
+
+var erken := 0.0                # top gelince çekilecek şut
 var tek := false                # sahada tek insan var: ok tuşları da koşturur
 var oyuncu := -1               # kontrol edilen oyuncu no
 var sarj := -1.0               # şut tuşu basılıyken geçen süre (-1: basılı değil)
@@ -87,6 +91,11 @@ func yon() -> Vector2:
 func basildi(ad: String) -> bool:
 	return Input.is_action_just_pressed(_e(ad))
 
+## Top rakipte ya da rakibin ayağından yeni çıktı: şut tuşu kayar, pas tuşu oyuncu değiştirir.
+static func rakipte(mac, takim: int) -> bool:
+	var no: int = mac.top.sahip if mac.top.sahip >= 0 else mac.top.son_dokunan
+	return no >= 0 and mac.oyuncular[no].takim != takim
+
 ## Bu karenin komutu. degistir: oyuncu değiştirme isteği döner (komut.degistir).
 func komut(mac, dt: float) -> Mac.Komut:
 	var k := Mac.Komut.new()
@@ -98,7 +107,13 @@ func komut(mac, dt: float) -> Mac.Komut:
 	k.nisan = v
 	k.kos = Input.is_action_pressed(_e("kos"))
 	var sahip: bool = mac.top.sahip == oyuncu
+	erken = maxf(0.0, erken - dt)
 	if sahip:
+		if erken > 0.0:
+			erken = 0.0
+			if o.konum.x * mac.hucum_yonu(o.takim) > 0.0:      # kendi yarısında top boşa gitmesin
+				k.sut_guc = 0.6
+				return k
 		if basildi("sut"):
 			sarj = 0.0
 		if sarj >= 0.0:
@@ -122,7 +137,9 @@ func komut(mac, dt: float) -> Mac.Komut:
 		if basildi("sut"):
 			if mac._vole_mumkun(o):
 				k.sut_guc = 0.8
-			else:
+			elif not rakipte(mac, o.takim):
+				erken = ERKEN_SURE          # top bizde ya da yolda: yere yatma, gelince vur
+			elif o.konum.distance_to(mac.top_yer()) < KAYMA_MENZIL:
 				k.mudahale = true
 		if basildi("pas"):
 			k.degistir = true

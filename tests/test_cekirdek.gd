@@ -14,7 +14,7 @@ func _process(_d: float) -> bool:
 		return true
 	_bitti = true
 	var secili := OS.get_cmdline_user_args()
-	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_zincir", "test_takviye", "test_market", "test_stadyumlar", "test_parmak_menu", "test_maclar", "test_zor_kolay"]:
+	for f in ["test_top", "test_gol", "test_pas", "test_sut", "test_kaleci", "test_santra", "test_zincir", "test_takviye", "test_market", "test_stadyumlar", "test_parmak_menu", "test_girdi", "test_maclar", "test_zor_kolay"]:
 		if not secili.is_empty() and not f in secili:
 			continue
 		print("# ", f)
@@ -507,6 +507,33 @@ func test_zor_kolay() -> void:
 		kolay_gol += r["skor"][1]
 	print("  zor-kolay 8 mac: zor %d gol, kolay %d gol" % [zor_gol, kolay_gol])
 	bekle(zor_gol > kolay_gol * 1.5, "zor yapay zekâ kolayı açık farkla yener", "%d-%d" % [zor_gol, kolay_gol])
+
+## Şut tuşu yalnız top rakipteyken ve yakınken kaydırır; top bizdeyken ya da yoldayken bekler, gelince vurur.
+func test_girdi() -> void:
+	var Girdi = load("res://scripts/oyun/girdi.gd")
+	Girdi.eylemleri_kur()
+	var m := _bos_mac()
+	var g = Girdi.new(1)
+	g.oyuncu = 3
+	var o = m.oyuncular[3]
+	o.konum = Vector2(8, 0)
+	m.top.konum = Vector3(10, Mac.TOP_R, 0)
+	m.top.sahip = 5
+	Input.action_press("p1_sut")
+	bekle(g.komut(m, Mac.DT).mudahale, "top yakın rakipteyken kayar")
+	m.oyuncular[5].konum = Vector2(18, 0)
+	m.top.konum = Vector3(18, Mac.TOP_R, 0)
+	bekle(not g.komut(m, Mac.DT).mudahale, "top uzaktayken yere yatmaz")
+	m.top.sahip = -1
+	m.top.son_dokunan = 2
+	m.top.konum = Vector3(10, Mac.TOP_R, 0)
+	bekle(not g.komut(m, Mac.DT).mudahale and g.erken > 0.0, "kendi pasımız yoldayken kaymaz, şutu bekletir")
+	m.top.sahip = 3
+	bekle(g.komut(m, Mac.DT).sut_guc > 0.0, "bekleyen şut top gelince çekilir")
+	g.erken = 0.5
+	o.konum = Vector2(-8, 0)
+	bekle(g.komut(m, Mac.DT).sut_guc == 0.0, "kendi yarısında bekleyen şut çekilmez")
+	Input.action_release("p1_sut")
 
 func test_parmak_menu() -> void:
 	var a = preload("res://scripts/oyun/arayuz.gd").new()

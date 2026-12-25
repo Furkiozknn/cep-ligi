@@ -312,9 +312,9 @@ func mac_baslat(yeni_mod: String, ayni := false) -> void:
 	for i in girdiler.size():
 		var e := Label3D.new()
 		e.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		e.text = "%dP" % (i + 1)
+		e.text = "SEN" if girdiler.size() == 1 else "%dP" % (i + 1)
 		e.font_size = 56
-		e.pixel_size = 0.006
+		e.pixel_size = 0.011 if arayuz.parmak else 0.007      # telefonda okunmuyordu
 		e.outline_size = 12
 		e.no_depth_test = true
 		e.modulate = INSAN_RENK[i]
@@ -336,6 +336,8 @@ func mac_baslat(yeni_mod: String, ayni := false) -> void:
 		var cantadan := ", ".join(_maclik.map(func(id: String) -> String: return tr(market.urun(id)["ad"])))
 		if no > 0 or cantadan != "":
 			arayuz.olay(Saha.STADLAR[no]["ad"], Saha.STADLAR[no]["not"] if cantadan == "" else "Bu maçta: %s" % cantadan, Palet.KREM, 1.8)
+		elif girdiler.size() == 1 and mod != "antrenman":
+			arayuz.olay(tk[0]["ad"], "senin takımın: sağdaki kaleye gol at", arayuz.takim_renk[0].lightened(0.35), 1.8)
 		ses.kalabalik_baslat()
 	_insanlari_sec(true)
 
@@ -685,7 +687,7 @@ func _gol(ol: Dictionary) -> void:
 			var kim := ""
 			for i in girdiler.size():
 				if girdiler[i].oyuncu == o:
-					kim = "  (%dP)" % (i + 1)
+					kim = "  (SEN)" if girdiler.size() == 1 else "  (%dP)" % (i + 1)
 			alt = "%s · %d numara%s" % [arayuz.takim_adlari[t], oyuncu.forma_no, kim]
 	if mod == "antrenman":
 		_antrenman["gol"] += 1
@@ -730,7 +732,7 @@ func _tekrar_baslat() -> void:
 	arayuz.tekrar_isaret.visible = true
 
 func _tekrar_oynat(delta: float) -> void:
-	_tekrar_i += delta / Mac.DT * 0.45
+	_tekrar_i += delta / Mac.DT * (0.45 if _tekrar_i > _tekrar.size() - 110 else 1.0)      # yalnız golün kendisi ağır çekim
 	var atla := false
 	if durum == "mac":
 		for i in girdiler.size():
@@ -846,7 +848,8 @@ func _paylas_metni() -> String:
 func _dokun_duzen() -> Array:
 	if durum != "mac":
 		return []
-	return [{"ad": "Şut", "tus": KEY_K}, {"ad": "Pas", "tus": KEY_J}, {"ad": "Ara pas", "tus": KEY_L}, {"ad": "Aşırt", "tus": KEY_I}]
+	var savun: bool = not insan_takim.is_empty() and Girdi.rakipte(mac, insan_takim[0])      # aynı düğme, topsuzken başka iş
+	return [{"ad": "Kay" if savun else "Şut", "tus": KEY_K}, {"ad": "Değiştir" if savun else "Pas", "tus": KEY_J}, {"ad": "Ara pas", "tus": KEY_L}, {"ad": "Aşırt", "tus": KEY_I}]
 
 # ---------------- menüler ----------------
 

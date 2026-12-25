@@ -50,7 +50,7 @@ func _ready() -> void:
 	_skor_kur()
 	olay_yazi = _etiket("", 86, Color.WHITE)
 	olay_yazi.set_anchors_preset(Control.PRESET_CENTER)
-	olay_yazi.position = Vector2(-500, -130)
+	olay_yazi.position = Vector2(-500, -222)      # ortadaki oyuncuyu örtmesin
 	olay_yazi.size = Vector2(1000, 120)
 	olay_yazi.pivot_offset = Vector2(500, 60)
 	olay_yazi.add_theme_constant_override("outline_size", 14)
@@ -58,7 +58,7 @@ func _ready() -> void:
 	kok.add_child(olay_yazi)
 	alt_yazi = _etiket("", 28, Color(1, 1, 1, 0.95))
 	alt_yazi.set_anchors_preset(Control.PRESET_CENTER)
-	alt_yazi.position = Vector2(-500, -20)
+	alt_yazi.position = Vector2(-500, -112)
 	alt_yazi.size = Vector2(1000, 40)
 	alt_yazi.add_theme_constant_override("outline_size", 8)
 	alt_yazi.add_theme_color_override("font_outline_color", Color(0.05, 0.08, 0.15, 0.9))
@@ -89,10 +89,10 @@ func _ready() -> void:
 		kutu.add_child(pb)
 		kutu.visible = false
 		guc_cubuk.append([kutu, pb, dolu])
-	tekrar_isaret = _etiket("•  TEKRAR", 26, Color(1, 0.3, 0.3))
+	tekrar_isaret = _etiket("•  TEKRAR\nŞut ya da Pas: geç", 26, P.KREM)
 	tekrar_isaret.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	tekrar_isaret.position = Vector2(28, 24)
-	tekrar_isaret.size = Vector2(220, 34)
+	tekrar_isaret.size = Vector2(320, 72)
 	tekrar_isaret.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	tekrar_isaret.add_theme_constant_override("outline_size", 6)
 	tekrar_isaret.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
@@ -209,9 +209,8 @@ func olay(metin: String, alt: String = "", renk: Color = Color.WHITE, sure: floa
 	_olay_tw = create_tween()
 	_olay_tw.tween_property(olay_yazi, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_olay_tw.tween_interval(sure)
-	_olay_tw.set_parallel(true)
-	_olay_tw.tween_property(olay_yazi, "modulate:a", 0.0, 0.4)
-	_olay_tw.tween_property(alt_yazi, "modulate:a", 0.0, 0.4)
+	_olay_tw.tween_property(olay_yazi, "modulate:a", 0.0, 0.4)      # set_parallel burada beklemeyi de paralel yapıyor, yazı hemen sönüyordu
+	_olay_tw.parallel().tween_property(alt_yazi, "modulate:a", 0.0, 0.4)
 
 func guc_goster(i: int, deger: float) -> void:
 	var g: Array = guc_cubuk[i]
