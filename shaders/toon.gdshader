@@ -1,20 +1,18 @@
 shader_type spatial;
+render_mode unshaded;
 // Basamaklı (toon) ışık + kenar parlaması. Oyuncular, top, direkler.
+#include "res://shaders/isik.gdshaderinc"
 uniform vec4 renk : source_color = vec4(1.0);
 uniform vec4 golge_renk : source_color = vec4(0.55, 0.6, 0.75, 1.0);
 uniform float kenar = 0.35;
 uniform float parlama = 0.0;   // seçili oyuncu vurgusu
+varying vec3 gunes;
 
-void fragment() {
-	ALBEDO = renk.rgb;
-	EMISSION = renk.rgb * parlama * 0.35;
+void vertex() {
+	gunes = (VIEW_MATRIX * vec4(gunes_yon, 0.0)).xyz;
 }
 
-void light() {
-	float d = dot(NORMAL, LIGHT);
-	float bas = smoothstep(0.0, 0.05, d) * 0.65 + smoothstep(0.55, 0.6, d) * 0.35;
-	vec3 isik = mix(golge_renk.rgb, vec3(1.0), bas);
-	DIFFUSE_LIGHT += ALBEDO * isik * LIGHT_COLOR * ATTENUATION / 3.14159;
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	DIFFUSE_LIGHT += vec3(rim * kenar) * LIGHT_COLOR * 0.12 * step(0.0, d + 0.3);
+void fragment() {
+	vec3 isik = toon_isik(dogrusal(renk.rgb), normalize(NORMAL), gunes, VIEW, golge_renk.rgb, kenar);
+	ALBEDO = ekrana(isik + dogrusal(renk.rgb * parlama * 0.35));
 }

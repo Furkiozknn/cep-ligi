@@ -131,3 +131,12 @@ godot --path .
 
 ## v0.10.6 (25.12.2026)
 - Şut tuşu, top sizdeyken ya da pas yoldayken oyuncuyu artık yere yatırmaz, top gelince vurur. Telefonda düğmeler top rakipteyken Kay ve Değiştir yazar. İlk maçta takımın adı ve hangi kaleye oynadığın yazar, oyuncunun üstünde SEN görünür. Gol yazısı okunacak kadar kalır, gol tekrarı kısaldı.
+
+## Taslak: ilk açılış (25.12.2026, yayınlanmadı)
+
+- İlk açılış 57-59 sn'den 9 sn'ye indi (temiz Chrome, geliştirme bilgisayarı, üçer ölçüm). Kayıtlı açılış değişmedi (3-4 sn). İlk maça basınca gelen 9 sn'lik donma 1,5 sn oldu.
+- Neden: Godot 4.7, ışıklı her malzeme için hiç çizilmeyen dört hazır program derliyor; alan ışığı kodu yüzünden ikisi 4-5 sn sürüyor. Oyunda 14 ağır program vardı (12 açılışta, 2 ilk maçta), hiç kalmadı.
+- Çözüm: malzemeler `unshaded`; güneşi ve ortam ışığını `shaders/isik.gdshaderinc` hesaplar, değerleri `saha.gd` içinde `gece_ayarla()` verir. Projektör başlığı `shaders/lamba.gdshader`. Motorun kendi malzemesi için `project.godot`: en çok 2 ışık, köşe başına ışık.
+- Yeni malzeme bu dosyayı kullanmalı: ışıklı bir `StandardMaterial3D` hem açılışı uzatır hem köşe başına ışıkla farklı görünür. Sonradan eklenen lamba (Omni, Spot) bu malzemeleri aydınlatmaz.
+- Görüntü 0.10.6 ile aynı: dondurulmuş 38 karede (dört stat, gündüz ve gece, kupa, kaleci, telefon boyu) fark en çok 1/255. Kare başına ekran kartı süresi aynı (14 ms). Testler 99/99.
+- Denenmedi: tablet, gerçek telefon, Firefox, Safari.

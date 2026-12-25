@@ -1,5 +1,7 @@
 shader_type spatial;
+render_mode unshaded;
 // Tribün: rastgele renkli seyirciler; 'coskun' artınca zıplarlar.
+#include "res://shaders/isik.gdshaderinc"
 uniform float coskun = 0.0;
 uniform float zaman = 0.0;
 uniform vec3 taban : source_color = vec3(0.25, 0.27, 0.33);
@@ -12,9 +14,11 @@ uniform vec3 p4 : source_color = vec3(1.0, 0.82, 0.25);
 uniform vec3 p5 : source_color = vec3(0.85, 0.78, 0.64);
 varying vec3 dunya;
 varying vec3 dnormal;
+varying vec3 gunes;
 void vertex() {
 	dunya = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	dnormal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	gunes = (VIEW_MATRIX * vec4(gunes_yon, 0.0)).xyz;
 }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
@@ -34,6 +38,5 @@ void fragment() {
 	}
 	// basamakların üst yüzü düz beton
 	c = mix(c, taban * 1.15, step(0.7, dnormal.y));
-	ALBEDO = c;
-	ROUGHNESS = 1.0;
+	ALBEDO = ekrana(mat_isik(dogrusal(c), normalize(NORMAL), gunes, VIEW, 1.0, 0.5));
 }

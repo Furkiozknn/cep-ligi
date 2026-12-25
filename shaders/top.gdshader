@@ -1,12 +1,16 @@
 shader_type spatial;
+render_mode unshaded;
 // Top: hazır modelin dokusu (Loafbrr, CC0), toon ışık.
+#include "res://shaders/isik.gdshaderinc"
 uniform sampler2D doku : source_color, filter_linear_mipmap;
 uniform float isi : hint_range(0.0, 1.0) = 0.0;  // pas zinciri: 1 = kor top
 uniform int desen = 0;                            // market: 0 doku, 1 karpuz, 2 disko
 varying vec3 yer;
+varying vec3 gunes;
 
 void vertex() {
 	yer = VERTEX;
+	gunes = (VIEW_MATRIX * vec4(gunes_yon, 0.0)).xyz;
 }
 
 void fragment() {
@@ -31,13 +35,12 @@ void fragment() {
 			renk += vec3(0.9) * step(0.8, fract(r + TIME * 0.7)) * step(max(f.x, f.y), 0.42);
 		}
 	}
-	ALBEDO = mix(renk, renk * vec3(1.0, 0.62, 0.25), isi * 0.8);
-	EMISSION = mix(vec3(1.0, 0.35, 0.05) * 0.55, vec3(1.0, 0.75, 0.2) * 1.4, siyah) * isi * isi * (0.85 + 0.15 * sin(TIME * 14.0));
-}
-void light() {
-	float d = dot(NORMAL, LIGHT);
+	vec3 kor = mix(vec3(1.0, 0.35, 0.05) * 0.55, vec3(1.0, 0.75, 0.2) * 1.4, siyah) * isi * isi * (0.85 + 0.15 * sin(TIME * 14.0));
+	vec3 a = dogrusal(mix(renk, renk * vec3(1.0, 0.62, 0.25), isi * 0.8));
+	vec3 nrm = normalize(NORMAL);
+	float d = dot(nrm, gunes);
 	float bas = smoothstep(0.0, 0.08, d) * 0.65 + smoothstep(0.6, 0.66, d) * 0.35;
-	DIFFUSE_LIGHT += ALBEDO * mix(vec3(0.55, 0.6, 0.72), vec3(1.0), bas) * LIGHT_COLOR / 3.14159;
-	vec3 h = normalize(LIGHT + VIEW);
-	SPECULAR_LIGHT += step(0.96, dot(NORMAL, h)) * LIGHT_COLOR * 0.25;
+	vec3 isik = a * mix(vec3(0.55, 0.6, 0.72), vec3(1.0), bas) / 3.14159;
+	float yansi = step(0.96, dot(nrm, normalize(gunes + VIEW))) * 0.25;
+	ALBEDO = ekrana(a * (isik * gunes_renk + ortam_renk) + yansi * gunes_renk + dogrusal(kor));
 }
