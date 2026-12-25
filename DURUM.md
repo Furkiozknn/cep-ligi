@@ -54,7 +54,6 @@ godot --path .
 
 ## Bilinen eksik
 
-- İngilizcede ÇINARLAR takımı "PLANES" yazıyor, uçak gibi okunuyor; "SYCAMORES" önerilir (`scripts/oyun/ceviri.gd`).
 - Oyun kolu denenmedi (kod var). Ses kulakla dinlenmedi.
 - İçerik az (4 takım, 1 stadyum); paylaşma yok.
 
@@ -119,3 +118,6 @@ godot --path .
 - `parmak_sec()` düzen değişince menüyü yeniden kurar, gizliyse gizli bırakır; basılı düğme varken beklenir.
 - Kontroller: telefonda oyun kolu ve "Esc / Start" satırı yerine "Sağ üstteki II oyunu durdurur." (`ceviri.gd` DOKUNMA); Android'de ikinci oyuncu satırı yok.
 - Test: `test_parmak_menu`.
+
+## v0.10.5 (25.12.2026)
+- Golden hemen sonra maçı yeniden başlatınca eski maçın gol tekrarı artık oynamaz. Telefonda Ayarlar, Kontroller ve Kupa ekranında geri tuşu sayfadan çıkarmaz, menüye döndürür. İngilizce kupa ekranında Türkçe kalan yazılar çevrildi, Çınarlar takımının İngilizce adı SYCAMORES oldu.
