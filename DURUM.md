@@ -1,4 +1,4 @@
-# Cep Ligi — durum (25.12.2026, sürüm 0.10.6)
+# Cep Ligi — durum (26.12.2026, sürüm 0.10.7)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görseller kodla üretilir; maç sesleri gerçek kayıt (`ses/`, 0.9.0); müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
@@ -132,11 +132,15 @@ godot --path .
 ## v0.10.6 (25.12.2026)
 - Şut tuşu, top sizdeyken ya da pas yoldayken oyuncuyu artık yere yatırmaz, top gelince vurur. Telefonda düğmeler top rakipteyken Kay ve Değiştir yazar. İlk maçta takımın adı ve hangi kaleye oynadığın yazar, oyuncunun üstünde SEN görünür. Gol yazısı okunacak kadar kalır, gol tekrarı kısaldı.
 
-## Taslak: ilk açılış (25.12.2026, yayınlanmadı)
+## İlk açılış (v0.10.7)
 
 - İlk açılış 57-59 sn'den 9 sn'ye indi (temiz Chrome, geliştirme bilgisayarı, üçer ölçüm). Kayıtlı açılış değişmedi (3-4 sn). İlk maça basınca gelen 9 sn'lik donma 1,5 sn oldu.
 - Neden: Godot 4.7, ışıklı her malzeme için hiç çizilmeyen dört hazır program derliyor; alan ışığı kodu yüzünden ikisi 4-5 sn sürüyor. Oyunda 14 ağır program vardı (12 açılışta, 2 ilk maçta), hiç kalmadı.
 - Çözüm: malzemeler `unshaded`; güneşi ve ortam ışığını `shaders/isik.gdshaderinc` hesaplar, değerleri `saha.gd` içinde `gece_ayarla()` verir. Projektör başlığı `shaders/lamba.gdshader`. Motorun kendi malzemesi için `project.godot`: en çok 2 ışık, köşe başına ışık.
 - Yeni malzeme bu dosyayı kullanmalı: ışıklı bir `StandardMaterial3D` hem açılışı uzatır hem köşe başına ışıkla farklı görünür. Sonradan eklenen lamba (Omni, Spot) bu malzemeleri aydınlatmaz.
 - Görüntü 0.10.6 ile aynı: dondurulmuş 38 karede (dört stat, gündüz ve gece, kupa, kaleci, telefon boyu) fark en çok 1/255. Kare başına ekran kartı süresi aynı (14 ms). Testler 99/99.
-- Denenmedi: tablet, gerçek telefon, Firefox, Safari.
+- Tablette (Galaxy Tab A7, Chrome) eskisiyle aynı adımlarla denendi: ilk açılış 22,5 → 17,5 sn, sonraki 20 → 12,5 sn, maçta 36 → 49 kare (birer ölçüm); sekiz donmuş karede fark en çok 2/255, hata yok.
+- Denenmedi: gerçek telefon, Firefox, Safari.
+
+## v0.10.7 (26.12.2026)
+- İlk açılış çok kısaldı: deneme bilgisayarında 58 saniyeden 9 saniyeye, tablette 22 saniyeden 17 saniyeye indi. İlk maça basınca gelen donma da kısaldı, tablette maç daha akıcı. Görüntü ve kurallar aynı.
