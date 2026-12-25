@@ -117,6 +117,7 @@ func _ready() -> void:
 		"Ci · 400 Sounds Pack · ci.itch.io · CC0", "Anthousai · Freesound · CC0"]
 	ortak.menude = func() -> bool: return durum in ["menu", "duraklat"] and not market.acik
 	ortak.ana_menude = func() -> bool: return durum == "menu" and _menu_ekran == "ana" and not market.acik
+	ortak.alt_ekran = func() -> bool: return durum == "menu" and _menu_ekran != "ana"
 	ortak.ara_ver = func() -> void:
 		if durum == "mac":
 			_duraklat()
@@ -237,6 +238,8 @@ func _golge_mesh() -> Mesh:
 func mac_baslat(yeni_mod: String, ayni := false) -> void:
 	mod = yeni_mod
 	_oynadi = false
+	_gol_kareler.clear()   # önceki maçın gol tekrarı yeni maçta oynamasın
+	_gol_ek = 0
 	for g in gorseller:
 		g.queue_free()
 	gorseller.clear()
