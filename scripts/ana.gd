@@ -851,7 +851,7 @@ func _paylas_metni() -> String:
 func _dokun_duzen() -> Array:
 	if durum != "mac":
 		return []
-	var savun: bool = not insan_takim.is_empty() and Girdi.rakipte(mac, insan_takim[0])      # aynı düğme, topsuzken başka iş
+	var savun: bool = _tekrar.is_empty() and not insan_takim.is_empty() and Girdi.rakipte(mac, insan_takim[0])      # aynı düğme, topsuzken başka iş; tekrarda "Şut ya da Pas: geç" yazıyor
 	return [{"ad": "Kay" if savun else "Şut", "tus": KEY_K}, {"ad": "Değiştir" if savun else "Pas", "tus": KEY_J}, {"ad": "Ara pas", "tus": KEY_L}, {"ad": "Aşırt", "tus": KEY_I}]
 
 # ---------------- menüler ----------------

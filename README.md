@@ -77,6 +77,7 @@ Prototip. Oyun kolu gerçek cihazla denenmedi; tek stadyum ve dört takım var. 
 - `v0.10.3`: yeni oyuncu Kolay zorlukta başlar (Ayarlar'dan değişir). Yenilgi ekranı sıradaki ürüne kaç jeton kaldığını yazar ve bir kademe kolayda maç önerir. Alınmış ürün, sıradaki kademesi kapalı diye "Kilitli" görünmez.
 - `v0.10.4`: telefonda menüler iki sütun oldu, düğmeler büyüdü ve aralandı. Kontroller sayfası dokunmatik tuşları anlatır; oyun kolu ve Esc yazmaz. Maç sonu ve kupa yazıları büyüdü.
 - `v0.10.5`: golden hemen sonra maçı yeniden başlatınca eski maçın gol tekrarı artık oynamaz. Telefonda Ayarlar, Kontroller ve Kupa ekranında geri tuşu sayfadan çıkarmaz, menüye döndürür. İngilizce kupa ekranında Türkçe kalan yazılar çevrildi, Çınarlar takımının İngilizce adı SYCAMORES oldu.
+- `v0.10.6`: şut tuşu, top sizdeyken ya da pas yoldayken oyuncuyu artık yere yatırmaz, top gelince vurur. Telefonda düğmeler top rakipteyken Kay ve Değiştir yazar. İlk maçta takımın adı ve hangi kaleye oynadığın yazar, oyuncunun üstünde SEN görünür. Gol yazısı okunacak kadar kalır, gol tekrarı kısaldı.
 
 ## Lisans
 

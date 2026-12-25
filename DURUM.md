@@ -1,4 +1,4 @@
-# Cep Ligi — durum (25.12.2026, sürüm 0.10.5)
+# Cep Ligi — durum (25.12.2026, sürüm 0.10.6)
 
 Godot 4.7.2, 3D, Compatibility. Kafesli sahada 4'e 4 arcade futbol. Görseller kodla üretilir; maç sesleri gerçek kayıt (`ses/`, 0.9.0); müzik `muzik/kafes.ogg` (CC0, 0.3.1), Ayarlar'dan kapatılır.
 
@@ -113,7 +113,7 @@ godot --path .
 - Ana menü paneli 16 piksel daraldı: sağ üstteki dil düğmesi panele değiyordu.
 - Ortak `market.gd`: alınmış üründe sıradaki kademe seviyeye takılıysa kart sönmez, düğme "Alındı" yazar.
 
-## İlk dakika (25.12.2026, yayınlanmadı)
+## İlk dakika (25.12.2026, v0.10.6 ile yayında)
 - Şut tuşu yalnız top rakipteyken ve 5 m içindeyken kaydırır (`Girdi.rakipte`, `KAYMA_MENZIL`). Top bizdeyken ya da pas yoldayken basılan şut 0,7 sn bekler, rakip yarıda top gelince çekilir (`erken`). Şut'a sürekli basan denemede yerde geçen süre %35'ten %16'ya indi. Bilgisayarın oynayışı değişmedi.
 - Dokunmatikte düğmeler top rakipteyken "Kay" ve "Değiştir" yazar.
 - Büyük yazılar (`arayuz.olay`) istenen süre kadar kalır: `set_parallel` beklemeyi de paralel yapıyor, hepsi yarım saniyede sönüyordu. Yazılar yukarı alındı, ortadaki oyuncuyu örtmüyor.
@@ -128,3 +128,6 @@ godot --path .
 
 ## v0.10.5 (25.12.2026)
 - Golden hemen sonra maçı yeniden başlatınca eski maçın gol tekrarı artık oynamaz. Telefonda Ayarlar, Kontroller ve Kupa ekranında geri tuşu sayfadan çıkarmaz, menüye döndürür. İngilizce kupa ekranında Türkçe kalan yazılar çevrildi, Çınarlar takımının İngilizce adı SYCAMORES oldu.
+
+## v0.10.6 (25.12.2026)
+- Şut tuşu, top sizdeyken ya da pas yoldayken oyuncuyu artık yere yatırmaz, top gelince vurur. Telefonda düğmeler top rakipteyken Kay ve Değiştir yazar. İlk maçta takımın adı ve hangi kaleye oynadığın yazar, oyuncunun üstünde SEN görünür. Gol yazısı okunacak kadar kalır, gol tekrarı kısaldı.
