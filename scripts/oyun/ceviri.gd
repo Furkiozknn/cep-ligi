@@ -140,6 +140,7 @@ const TABLO := [
 	["Çeyrek final", "Quarter-final"],
 	["Yarı final", "Semi-final"],
 	["Final", "Final"],
+	["# numara", "no. #"],
 	["çeyrek final", "quarter-final"],
 	["yarı final", "semi-final"],
 	["final", "final"],
