@@ -7,6 +7,7 @@ const SAHA = preload("res://shaders/saha.gdshader")
 const AG = preload("res://shaders/ag.gdshader")
 const SEYIRCI = preload("res://shaders/seyirci.gdshader")
 const KONTUR = preload("res://shaders/kontur.gdshader")
+const LAMBA = preload("res://shaders/lamba.gdshader")
 const P = preload("res://scripts/oyun/palet.gd")
 ## Stadyumlar: çim renkleri (gündüz, gece), çizgi, gök, panolar. Zeminin topa etkisi Mac.ZEMINLER'de, aynı sırayla.
 const STADLAR := [
@@ -155,11 +156,8 @@ func kur() -> void:
 		for sz in [-1.0, 1.0]:
 			var p := Vector3(sx * (X + 6.0), 0, sz * (Z + 5.0))
 			_silindir(0.18, 11.0, p + Vector3(0, 5.5, 0), toon(P.LACIVERT_ACIK, 0.1))
-			var lamba := StandardMaterial3D.new()
-			lamba.albedo_color = Color(0.9, 0.9, 0.85)
-			lamba.emission_enabled = true
-			lamba.emission = Color(1.0, 0.97, 0.85)
-			lamba.emission_energy_multiplier = 0.0
+			var lamba := ShaderMaterial.new()
+			lamba.shader = LAMBA
 			var kafa := _kutu(Vector3(1.6, 1.0, 0.3), p + Vector3(0, 11.2, 0), lamba)
 			kafa.look_at_from_position(kafa.position, Vector3(0, 0, 0))
 			lambalar.append(lamba)
@@ -241,7 +239,7 @@ func gece_ayarla(acik: bool) -> void:
 		gunes.light_energy = 1.0
 		gunes.rotation_degrees = Vector3(-70, -10, 0)
 		for l in lambalar:
-			l.emission_energy_multiplier = 3.0
+			l.set_shader_parameter("guc", 3.0)
 		saha_mat.set_shader_parameter("cim1", st["gece_cim"][0])
 		saha_mat.set_shader_parameter("cim2", st["gece_cim"][1])
 	else:
@@ -256,9 +254,15 @@ func gece_ayarla(acik: bool) -> void:
 		gunes.light_energy = 1.2
 		gunes.rotation_degrees = Vector3(-52, -28, 0)
 		for l in lambalar:
-			l.emission_energy_multiplier = 0.0
+			l.set_shader_parameter("guc", 0.0)
 		saha_mat.set_shader_parameter("cim1", st["cim"][0])
 		saha_mat.set_shader_parameter("cim2", st["cim"][1])
+	# malzemeler ışığı kendileri hesaplar (shaders/isik.gdshaderinc), güneşi ve ortam rengini buradan alırlar
+	var g := gunes.light_color.srgb_to_linear() * gunes.light_energy * PI
+	var o := env.ambient_light_color.srgb_to_linear() * env.ambient_light_energy
+	RenderingServer.global_shader_parameter_set("gunes_yon", gunes.basis.z)
+	RenderingServer.global_shader_parameter_set("gunes_renk", Vector3(g.r, g.g, g.b))
+	RenderingServer.global_shader_parameter_set("ortam_renk", Vector3(o.r, o.g, o.b))
 
 ## Stadyumu değiştirir: zemin ve pano renkleri, çevre süsleri, gök.
 func stad_ayarla(no: int) -> void:
