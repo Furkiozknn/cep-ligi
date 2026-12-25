@@ -135,7 +135,7 @@ const TABLO := [
 	["Rahat", "Relaxed"],
 	["NARLAR", "POMEGRANATES"],
 	["MARTILAR", "SEAGULLS"],
-	["ÇINARLAR", "PLANES"],
+	["ÇINARLAR", "SYCAMORES"],
 	["KUZGUNLAR", "RAVENS"],
 	["Çeyrek final", "Quarter-final"],
 	["Yarı final", "Semi-final"],
